@@ -42,16 +42,59 @@ env:
 
 jobs:
   build:
-    # GitHub-hosted macOS runner. `macos-latest` is the widest pool, so it
-    # avoids the "job was not acquired by Runner of type hosted" failures that
-    # the dedicated `xcode-27` label hit. Note it is NOT the Xcode 27 image: it
-    # is macOS 26 + Xcode 26.x (Swift 6.3, iOS 26 SDK), so anything that needs
-    # the iOS 27 SDK must be guarded with `#if compiler(>=6.4)`.
+    # GitHub-hosted macOS 26 runner (macOS 26.7.3). It only ships Xcode 26.x,
+    # but Xcode 27 itself only needs macOS 26.6+, so the first step installs
+    # Xcode 27 on top when Apple ID secrets (APPLE_ID / APPLE_ID_PASSWORD) are
+    # configured; without them the build falls back to the image's Xcode 26.6
+    # (the iOS 27-only code is guarded by `#if compiler(>=6.4)`).
     # Table: https://github.com/actions/runner-images#available-images
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 120
 
     steps:
+      # Needs the repo secrets APPLE_ID and APPLE_ID_PASSWORD (an app-specific
+      # password is fine). Best effort: any failure leaves the default Xcode in
+      # place and the build continues.
+      - name: Install Xcode 27 on macOS 26
+        id: xcode27
+        continue-on-error: true
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+          XCODES_USERNAME: ${{ secrets.APPLE_ID }}
+          XCODES_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+        run: |
+          set -euxo pipefail
+          if [ -z "${APPLE_ID:-}" ] || [ -z "${APPLE_ID_PASSWORD:-}" ]; then
+            echo "APPLE_ID / APPLE_ID_PASSWORD secrets are not set; staying on the image's default Xcode."
+            exit 0
+          fi
+          if ls -d /Applications/Xcode*27*.app >/dev/null 2>&1; then
+            echo "an Xcode 27 bundle is already on the image"
+          else
+            df -h /
+            # The image carries seven Xcode 26 bundles; drop the non-default ones
+            # to make room for the ~12 GB Xcode 27.
+            sudo rm -rf /Applications/Xcode_26.5.app /Applications/Xcode_26.4.1.app \
+              /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app \
+              /Applications/Xcode_26.1.1.app /Applications/Xcode_26.0.1.app || true
+            brew install xcodesorg/made/xcodes
+            xcodes install 27.3 --experimental-unxip --directory /Applications --no-color
+          fi
+          X=$(ls -d /Applications/Xcode*27*.app 2>/dev/null | head -1)
+          [ -n "$X" ] || { echo "no Xcode 27 bundle after install"; exit 1; }
+          [ -x "$X/Contents/Developer/usr/bin/xcodebuild" ] || { echo "$X is not a complete Xcode"; exit 1; }
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+
+      - name: Record the toolchain
+        run: |
+          set -euo pipefail
+          xcodebuild -version || true
+          swift --version | head -2 || true
+          V="$(xcodebuild -version 2>/dev/null | head -1 | tr -d '\r')"
+          echo "XCODE_VERSION=${V:-unknown}" >> "$GITHUB_ENV"
+
       - name: Check out Henge (this fork)
         uses: actions/checkout@v4
         with:
@@ -264,6 +307,7 @@ jobs:
             echo "run_id=${GITHUB_RUN_ID}"
             echo "run_number=${GITHUB_RUN_NUMBER}"
             echo "time_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "xcode=${XCODE_VERSION:-unknown}"
           } > STATUS
 
           if [ "$JOB_STATUS" = "success" ] && [ -f "$HOME/Desktop/HaloWin.ipa" ] && [ -f "$HOME/Desktop/HaloWin.tipa" ]; then
