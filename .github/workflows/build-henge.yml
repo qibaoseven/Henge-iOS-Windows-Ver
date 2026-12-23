@@ -64,36 +64,58 @@ jobs:
           XCODES_USERNAME: ${{ secrets.APPLE_ID }}
           XCODES_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
         run: |
-          set -euxo pipefail
+          set -x
+          sw_vers || true
+          echo "--- Xcode bundles before:"; ls -d /Applications/Xcode* 2>/dev/null || true
+          echo "--- Apple ID secrets present: username=$([ -n "${APPLE_ID:-}" ] && echo yes || echo no) password=$([ -n "${APPLE_ID_PASSWORD:-}" ] && echo yes || echo no)"
           if [ -z "${APPLE_ID:-}" ] || [ -z "${APPLE_ID_PASSWORD:-}" ]; then
             echo "APPLE_ID / APPLE_ID_PASSWORD secrets are not set; staying on the image's default Xcode."
             exit 0
           fi
-          if ls -d /Applications/Xcode*27*.app >/dev/null 2>&1; then
-            echo "an Xcode 27 bundle is already on the image"
-          else
-            df -h /
-            # The image carries seven Xcode 26 bundles; drop the non-default ones
+          X27=$(ls -d /Applications/Xcode*27*.app 2>/dev/null | head -1 || true)
+          if [ -z "$X27" ]; then
+            df -h / || true
+            # The image carries several Xcode 26 bundles; drop the non-default ones
             # to make room for the ~12 GB Xcode 27.
             sudo rm -rf /Applications/Xcode_26.5.app /Applications/Xcode_26.4.1.app \
               /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app \
               /Applications/Xcode_26.1.1.app /Applications/Xcode_26.0.1.app || true
-            brew install xcodesorg/made/xcodes
-            xcodes install 27.3 --experimental-unxip --directory /Applications --no-color
+            brew install xcodesorg/made/xcodes || true
+            xcodes install 27.3 --experimental-unxip --directory /Applications --no-color || true
+            X27=$(ls -d /Applications/Xcode*27*.app 2>/dev/null | head -1 || true)
           fi
-          X=$(ls -d /Applications/Xcode*27*.app 2>/dev/null | head -1)
-          [ -n "$X" ] || { echo "no Xcode 27 bundle after install"; exit 1; }
-          [ -x "$X/Contents/Developer/usr/bin/xcodebuild" ] || { echo "$X is not a complete Xcode"; exit 1; }
-          sudo xcode-select -s "$X/Contents/Developer"
-          xcodebuild -version
+          if [ -z "$X27" ]; then
+            echo "no Xcode 27 bundle after install; keeping the image default"
+            exit 0
+          fi
+          echo "--- Xcode 27 bundle: $X27"
+          if [ -x "$X27/Contents/Developer/usr/bin/xcodebuild" ]; then
+            sudo xcode-select -s "$X27/Contents/Developer" || true
+            sudo xcodebuild -license accept || true
+            sudo xcodebuild -runFirstLaunch || true
+            xcodebuild -version || echo "xcodebuild -version rc=$?"
+          else
+            echo "$X27 is not a complete Xcode bundle"
+          fi
 
+      # Never fatal: if the chosen Xcode cannot run (not licensed, broken),
+      # fall back to the image's Xcode 26.6 so the rest of the job still runs.
       - name: Record the toolchain
         run: |
-          set -euo pipefail
-          xcodebuild -version || true
-          swift --version | head -2 || true
-          V="$(xcodebuild -version 2>/dev/null | head -1 | tr -d '\r')"
+          set +e
+          OUT=$(xcodebuild -version 2>&1); RC=$?
+          echo "xcodebuild rc=$RC"
+          echo "$OUT" | head -4
+          if [ $RC -ne 0 ]; then
+            echo "falling back to the image's Xcode 26.6"
+            sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
+            OUT=$(xcodebuild -version 2>&1); RC=$?
+            echo "xcodebuild rc=$RC"
+            echo "$OUT" | head -4
+          fi
+          V=$(echo "$OUT" | head -1 | tr -d '\r')
           echo "XCODE_VERSION=${V:-unknown}" >> "$GITHUB_ENV"
+          swift --version 2>&1 | head -2
 
       - name: Check out Henge (this fork)
         uses: actions/checkout@v4
@@ -281,12 +303,12 @@ jobs:
       - name: Publish result to ci-output branch
         if: always()
         continue-on-error: true
-        working-directory: Henge
         env:
           GH_TOKEN: ${{ github.token }}
           JOB_STATUS: ${{ job.status }}
         run: |
           set -euxo pipefail
+          cd "$GITHUB_WORKSPACE"
           OUT="$RUNNER_TEMP/ci-output"
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           rm -rf "$OUT"
