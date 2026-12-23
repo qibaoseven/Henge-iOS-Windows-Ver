@@ -42,10 +42,11 @@ env:
 
 jobs:
   build:
-    # GitHub-hosted macOS runner. `macos-latest` currently points at the
-    # Xcode 27 image (arm64, GA since Oct 2026), same as plain `xcode-27`, but
-    # the generic label is scheduled against a larger pool and avoids the
-    # intermittent "job was not acquired by Runner of type hosted" failures.
+    # GitHub-hosted macOS runner. `macos-latest` is the widest pool, so it
+    # avoids the "job was not acquired by Runner of type hosted" failures that
+    # the dedicated `xcode-27` label hit. Note it is NOT the Xcode 27 image: it
+    # is macOS 26 + Xcode 26.x (Swift 6.3, iOS 26 SDK), so anything that needs
+    # the iOS 27 SDK must be guarded with `#if compiler(>=6.4)`.
     # Table: https://github.com/actions/runner-images#available-images
     runs-on: macos-latest
     timeout-minutes: 120
@@ -225,30 +226,70 @@ jobs:
           path: Henge/ios/build/DerivedData/Build/Products/Release-iphoneos/*.dSYM
           if-no-files-found: warn
 
-      # Job logs live in blob storage, which is painful to read from a phone.
-      # On failure, put xcodebuild's full output in the repo (raw readable) so a
-      # diagnosis does not depend on a screenshot of the log.
-      - name: Publish the build log on failure
-        if: failure()
+      # Job logs live in blob storage, which is painful to read from a phone
+      # (and invisible without signing in). Every run therefore publishes its
+      # result to one rolling branch, `ci-output`, whose tip always describes
+      # the most recent run:
+      #   STATUS      result=success|failure, commit, run id, UTC time
+      #   HaloWin.ipa / HaloWin.tipa   (success only)
+      #   build.log   xcodebuild's full output (failure only)
+      # Nothing on main references this branch; the files are replaced wholesale
+      # each time, so a shallow `git clone -b ci-output` is enough to fetch them.
+      - name: Publish result to ci-output branch
+        if: always()
         continue-on-error: true
         working-directory: Henge
         env:
-          BRANCH_NAME: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
         run: |
           set -euxo pipefail
-          LOG=ios/build/DerivedData.buildlog
-          [ -f "$LOG" ] || { echo "xcodebuild never ran; no log"; exit 0; }
-          mkdir -p ci-logs
-          cp "$LOG" ci-logs/henge-build.log
+          OUT="$RUNNER_TEMP/ci-output"
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf "$OUT"
+          if ! git clone -q --depth 1 --branch ci-output "$REMOTE" "$OUT" 2>/dev/null; then
+            mkdir -p "$OUT"
+            git -C "$OUT" init -q
+            git -C "$OUT" remote add origin "$REMOTE"
+            git -C "$OUT" checkout -q --orphan ci-output
+          fi
+          cd "$OUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config http.postBuffer 524288000
-          git config http.version HTTP/1.1
-          git add -f ci-logs/henge-build.log
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "ci(ios): publish the Xcode build log [skip ci]"
-          git pull --rebase origin "$BRANCH_NAME" || true
-          git push origin "HEAD:$BRANCH_NAME" || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+
+          {
+            echo "commit=${GITHUB_SHA}"
+            echo "ref=${GITHUB_REF_NAME}"
+            echo "run_id=${GITHUB_RUN_ID}"
+            echo "run_number=${GITHUB_RUN_NUMBER}"
+            echo "time_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } > STATUS
+
+          if [ "$JOB_STATUS" = "success" ] && [ -f "$HOME/Desktop/HaloWin.ipa" ] && [ -f "$HOME/Desktop/HaloWin.tipa" ]; then
+            echo "result=success" >> STATUS
+            cp "$HOME/Desktop/HaloWin.ipa" "$HOME/Desktop/HaloWin.tipa" .
+            ls -l HaloWin.ipa HaloWin.tipa
+          else
+            echo "result=failure" >> STATUS
+            LOG="$GITHUB_WORKSPACE/Henge/ios/build/DerivedData.buildlog"
+            if [ -f "$LOG" ]; then
+              cp "$LOG" build.log
+              echo "log=build.log" >> STATUS
+            else
+              echo "log=none (xcodebuild never ran)" >> STATUS
+            fi
+          fi
+          cat STATUS
+
+          git add -A
+          git commit -q -m "ci: run ${GITHUB_RUN_NUMBER} $(grep '^result=' STATUS | cut -d= -f2) for ${GITHUB_SHA:0:8} [skip ci]" || true
+          for attempt in 1 2 3; do
+            if git push -q origin HEAD:ci-output; then exit 0; fi
+            echo "push to ci-output failed (attempt $attempt); rebasing on the remote tip"
+            git pull -q --rebase --depth 1 origin ci-output || git rebase --abort || true
+          done
+          exit 1
 
 # Rebuild trigger: devices/xhci.c commit 6d919c4 was pushed by GITHUB_TOKEN and
 # therefore did not start a workflow; this comment makes the next build run on
