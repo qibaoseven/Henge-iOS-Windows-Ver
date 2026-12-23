@@ -42,10 +42,12 @@ env:
 
 jobs:
   build:
-    # Xcode 27 image (arm64, GA since Oct 2026). Plain `xcode-27` is a standard
-    # runner, so it's free on public repos; `xcode-27-xlarge` is a paid larger
-    # runner. Table: https://github.com/actions/runner-images#available-images
-    runs-on: xcode-27
+    # GitHub-hosted macOS runner. `macos-latest` currently points at the
+    # Xcode 27 image (arm64, GA since Oct 2026), same as plain `xcode-27`, but
+    # the generic label is scheduled against a larger pool and avoids the
+    # intermittent "job was not acquired by Runner of type hosted" failures.
+    # Table: https://github.com/actions/runner-images#available-images
+    runs-on: macos-latest
     timeout-minutes: 120
 
     steps:
