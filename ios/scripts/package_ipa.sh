@@ -6,6 +6,10 @@
 # with the user's own certificate and keeps the entitlements it can.
 # --trollstore strips the entitlements TrollStore bans under PPL/TXM.
 set -e
+# zsh aborts on a glob with no match, bash does not. Now that nothing is
+# embedded, Frameworks/ and PlugIns/ may not exist at all, and signing them must
+# not be what stops a build from packaging.
+setopt null_glob
 IOS="$(cd "$(dirname "$0")/.." && pwd)"
 TROLLSTORE=false
 [ "$1" = "--trollstore" ] && TROLLSTORE=true
