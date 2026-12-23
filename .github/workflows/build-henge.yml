@@ -70,6 +70,7 @@ jobs:
           echo "--- Apple ID secrets present: username=$([ -n "${APPLE_ID:-}" ] && echo yes || echo no) password=$([ -n "${APPLE_ID_PASSWORD:-}" ] && echo yes || echo no)"
           if [ -z "${APPLE_ID:-}" ] || [ -z "${APPLE_ID_PASSWORD:-}" ]; then
             echo "APPLE_ID / APPLE_ID_PASSWORD secrets are not set; staying on the image's default Xcode."
+            echo "XCODE27_STATE=skipped-no-secrets" >> "$GITHUB_ENV"
             exit 0
           fi
           X27=$(ls -d /Applications/Xcode*27*.app 2>/dev/null | head -1 || true)
@@ -86,11 +87,13 @@ jobs:
           fi
           if [ -z "$X27" ]; then
             echo "no Xcode 27 bundle after install; keeping the image default"
+            echo "XCODE27_STATE=install-failed" >> "$GITHUB_ENV"
             exit 0
           fi
           echo "--- Xcode 27 bundle: $X27"
           if [ -x "$X27/Contents/Developer/usr/bin/xcodebuild" ]; then
             sudo xcode-select -s "$X27/Contents/Developer" || true
+            echo "XCODE27_STATE=selected" >> "$GITHUB_ENV"
             sudo xcodebuild -license accept || true
             sudo xcodebuild -runFirstLaunch || true
             xcodebuild -version || echo "xcodebuild -version rc=$?"
@@ -108,6 +111,7 @@ jobs:
           echo "$OUT" | head -4
           if [ $RC -ne 0 ]; then
             echo "falling back to the image's Xcode 26.6"
+            echo "XCODE27_STATE=fallback-to-26.6" >> "$GITHUB_ENV"
             sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
             OUT=$(xcodebuild -version 2>&1); RC=$?
             echo "xcodebuild rc=$RC"
@@ -330,6 +334,7 @@ jobs:
             echo "run_number=${GITHUB_RUN_NUMBER}"
             echo "time_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "xcode=${XCODE_VERSION:-unknown}"
+            echo "xcode27=${XCODE27_STATE:-unknown}"
           } > STATUS
 
           if [ "$JOB_STATUS" = "success" ] && [ -f "$HOME/Desktop/HaloWin.ipa" ] && [ -f "$HOME/Desktop/HaloWin.tipa" ]; then
