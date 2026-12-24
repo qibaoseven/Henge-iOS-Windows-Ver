@@ -649,6 +649,26 @@ void hv_pte_report(HvMachine *m, uint64_t tbl, uint64_t idx) {
         fprintf(stderr, "      last: seq %llu pc %llx @%llx = %016llx\n", (unsigned long long)e->seq,
                 (unsigned long long)e->pc, (unsigned long long)e->pa, (unsigned long long)e->val);
     }
+    /* What ran right after the earliest write to this table page -- usually the
+       moment it was created: the next descriptor writes say whether the code
+       that made it went on to fill it, or went somewhere else (another table). */
+    {
+        uint64_t earliest = 0;
+        for (uint64_t s = first; s <= g_pte_writes; s++) {
+            HvPteWrite *e = &g_pte[s & (HV_PTE_RING - 1)];
+            if (e->seq == s && e->pa - tbl < 4096) { earliest = s; break; }
+        }
+        if (earliest) {
+            fprintf(stderr, "      from the first write to this page (seq %llu) on:\n", (unsigned long long)earliest);
+            for (uint64_t s = earliest; s <= g_pte_writes && s <= earliest + 20; s++) {
+                HvPteWrite *e = &g_pte[s & (HV_PTE_RING - 1)];
+                if (e->seq != s) continue;
+                fprintf(stderr, "        %+lld seq %llu pc %llx @%llx = %016llx\n", (long long)(s - earliest),
+                        (unsigned long long)e->seq, (unsigned long long)e->pc, (unsigned long long)e->pa,
+                        (unsigned long long)e->val);
+            }
+        }
+    }
 }
 
 int hv_phys_write(HvMachine *m, uint64_t pa, const void *buf, unsigned len) {
