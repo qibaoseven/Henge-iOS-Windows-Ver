@@ -46,9 +46,9 @@ xcodebuild -project Henge.xcodeproj -scheme Henge -configuration Release -sdk ip
     exit 1
 }
 grep -E "BUILD" "$DD.buildlog" || true
-APP="$DD/Build/Products/Release-iphoneos/Henge.app"
+APP="$DD/Build/Products/Release-iphoneos/HaloWin.app"
 rc=0
-for f in "$APP/Henge" "$APP/henge-jit.js" "$APP/code.fd" "$APP/vars.fd"; do
+for f in "$APP/HaloWin" "$APP/henge-jit.js" "$APP/code.fd" "$APP/vars.fd"; do
     if [ -f "$f" ]; then printf "  ok       %s\n" "${f#$APP/}"; else echo "  MISSING  ${f#$APP/}" >&2; rc=1; fi
 done
 [ $rc -eq 0 ] || { echo "==> bundle is not installable; refusing to package" >&2; exit 1; }
@@ -62,7 +62,7 @@ ENT="$STAGE/entitlements.plist"
 cp "$IOS/${HENGE_ENTITLEMENTS:-Henge/Henge.entitlements}" "$ENT"
 BANNED_KEYS=("com.apple.private.cs.debugger" "dynamic-codesigning" "com.apple.private.skip-library-validation")
 if [ "$TROLLSTORE" = true ]; then for k in "${BANNED_KEYS[@]}"; do plutil -remove "$k" "$ENT" 2>/dev/null || true; done; fi
-SAPP="$STAGE/Payload/Henge.app"
+SAPP="$STAGE/Payload/HaloWin.app"
 plutil -insert HengeBuildCommit -string "$(git -C "$IOS/.." rev-parse --short=12 HEAD 2>/dev/null || echo unknown)" "$SAPP/Info.plist"
 plutil -insert HengeBuildDate -string "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$SAPP/Info.plist"
 # Apple's boot ROM is fetched on the device (BootROM.swift) and must never ship. An older build folder can still
