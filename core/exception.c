@@ -89,15 +89,44 @@ void hv_raise_sync(HvCpu *cpu, uint32_t ec, uint32_t iss, uint64_t far, uint64_t
     hv_take_exception(cpu, HV_EXC_SYNC, ec << 26 | 1u << 25 | (iss & 0x1ffffff), far, set_far, pc);
 }
 
+/* The last undefined instruction at EL1: a kernel bugcheck usually ends in a
+   halt loop somewhere else, and the page that could not be executed is not
+   near it. The stall dump reads these to dump that page as well. */
+uint64_t hv_undef_pc, hv_undef_lr;
+
 void hv_raise_undef(HvCpu *cpu, uint64_t pc) {
     static int reported;
     if (cpu->el == 0 && ((pc >> 55) & 1) && reported++ < 3) hv_debug_el0_in_kernel(cpu, "undef");
+    if (cpu->el == 1) { hv_undef_pc = pc; hv_undef_lr = cpu->x[30]; }
     if (cpu->m->log) {
         uint32_t insn = 0;
         uint64_t pa;
-        if (!hv_mmu_access(cpu, pc, HV_ACC_EXEC, cpu->el, &pa)) hv_phys_read(cpu->m, pa, &insn, 4);
+        int walked = hv_mmu_access(cpu, pc, HV_ACC_EXEC, cpu->el, &pa);
+        if (!walked) hv_phys_read(cpu->m, pa, &insn, 4);
         fprintf(stderr, "undefined: pc %llx insn %08x el%u\n", (unsigned long long)pc, insn, cpu->el);
-        if (cpu->el == 1) { /* a kernel assert: its backtrace, from the frame pointers (lr first) */
+        if (cpu->el == 1) {
+            /* What the page behind the pc holds: a mapped page can still read
+               as zeros (a module that was never put there), which is a very
+               different fault from a bad address. */
+            fprintf(stderr, "  pc pa %llx%s", (unsigned long long)pa, walked ? " (walk failed)" : "");
+            if (!walked) {
+                uint64_t q[2] = {0, 0};
+                unsigned nz = 0;
+                hv_phys_read(cpu->m, pa & ~0xfffull, &q, 8);
+                for (uint32_t o = 0; o < 4096; o += 64) {
+                    uint64_t w = 0;
+                    if (!hv_phys_read(cpu->m, (pa & ~0xfffull) + o, &w, 8) && w) nz++;
+                }
+                fprintf(stderr, " page[%06x] = %016llx %016llx  nonzero qwords %u/64", (unsigned)(pa & 0xfff),
+                        (unsigned long long)q[0], (unsigned long long)q[1], nz);
+            }
+            fprintf(stderr, "\n  x0 %llx x1 %llx x2 %llx x3 %llx x4 %llx x5 %llx x6 %llx x7 %llx\n"
+                            "  sp %llx sp_el0 %llx\n",
+                    (unsigned long long)cpu->x[0], (unsigned long long)cpu->x[1], (unsigned long long)cpu->x[2],
+                    (unsigned long long)cpu->x[3], (unsigned long long)cpu->x[4], (unsigned long long)cpu->x[5],
+                    (unsigned long long)cpu->x[6], (unsigned long long)cpu->x[7],
+                    (unsigned long long)cpu->sp, (unsigned long long)cpu->sp_el0);
+            /* a kernel assert: its backtrace, from the frame pointers (lr first) */
             fprintf(stderr, "  backtrace: lr %llx", (unsigned long long)(cpu->x[30] | 0xffffff8000000000ull));
             uint64_t fp = cpu->x[29];
             for (int i = 0; i < 24 && fp; i++) {

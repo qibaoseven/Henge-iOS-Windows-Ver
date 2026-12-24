@@ -347,6 +347,23 @@ static void stall_dump(HvCpu *c) {
             }
         }
     }
+    { /* An EL1 undefined instruction ends in a bugcheck whose halt loop is
+         somewhere else entirely, and the page it jumped to is often a module
+         image that is not where it was linked: dump that window too. */
+        extern uint64_t hv_undef_pc;
+        if (c->stall_reported == 1 && hv_undef_pc && hv_undef_pc != pc) {
+            uint64_t up = hv_undef_pc;
+            uint64_t lo2 = up > (8ull << 20) ? up - (8ull << 20) : 0, hi2 = up + (8ull << 20);
+            char path2[256];
+            unsigned long bad2 = 0, phys2 = 0;
+            unsigned long long n2 = 0;
+            FILE *f2 = fopen(stall_path("undefmem", up, path2, sizeof path2), "wb");
+            if (f2) { n2 = stall_write(c, f2, lo2, hi2 - lo2, &bad2, &phys2); fclose(f2); }
+            fprintf(stderr, "  undef memory %llx..%llx (%llu KB, %lu unreadable pages, %lu physical) -> %s\n",
+                    (unsigned long long)lo2, (unsigned long long)hi2, n2 >> 10, bad2, phys2,
+                    f2 ? path2 : "(open failed)");
+        }
+    }
 }
 
 static void sample_cpu_pcs(void) {
