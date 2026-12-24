@@ -263,6 +263,27 @@ void hv_raise_abort(HvCpu *cpu, int insn, uint64_t va, uint32_t fsc, int wnr, in
                 (unsigned long long)cpu->x[0], (unsigned long long)cpu->x[1], (unsigned long long)cpu->x[2],
                 (unsigned long long)cpu->x[19], (unsigned long long)cpu->x[20], (unsigned long long)cpu->x[21],
                 (unsigned long long)cpu->x[29], (unsigned long long)cpu->x[30]);
+        /* Who jumped to the bad pc: the other argument registers and the frame
+           chain, same walk as the undefined-instruction report. */
+        fprintf(stderr, "  regs: x3 %llx x4 %llx x5 %llx x6 %llx x7 %llx x8 %llx x9 %llx x10 %llx"
+                        " x11 %llx x12 %llx x15 %llx x16 %llx\n",
+                (unsigned long long)cpu->x[3], (unsigned long long)cpu->x[4], (unsigned long long)cpu->x[5],
+                (unsigned long long)cpu->x[6], (unsigned long long)cpu->x[7], (unsigned long long)cpu->x[8],
+                (unsigned long long)cpu->x[9], (unsigned long long)cpu->x[10], (unsigned long long)cpu->x[11],
+                (unsigned long long)cpu->x[12], (unsigned long long)cpu->x[15], (unsigned long long)cpu->x[16]);
+        if (cpu->el == 1) {
+            fprintf(stderr, "  backtrace: lr %llx", (unsigned long long)(cpu->x[30] | 0xffffff8000000000ull));
+            uint64_t fp = cpu->x[29];
+            for (int i = 0; i < 24 && fp; i++) {
+                uint64_t fr[2], fpa;
+                if (hv_mmu_access(cpu, fp, HV_ACC_READ, 1, &fpa) || hv_phys_read(cpu->m, fpa, fr, 16)) break;
+                uint64_t ret = fr[1] | 0xffffff8000000000ull;
+                fprintf(stderr, " %llx", (unsigned long long)ret);
+                if (fr[0] <= fp) break;
+                fp = fr[0];
+            }
+            fprintf(stderr, "\n");
+        }
     }
     uint32_t ec = insn ? (cpu->el ? HV_EC_IABT_SAME : HV_EC_IABT_LOWER)
                        : (cpu->el ? HV_EC_DABT_SAME : HV_EC_DABT_LOWER);

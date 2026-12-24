@@ -639,7 +639,7 @@ void hv_pte_report(HvMachine *m, uint64_t tbl, uint64_t idx) {
         }
     }
     if (!page_writes)
-        fprintf(stderr, "      (no descriptor write ever landed in that 4 KB table page)\n");
+        fprintf(stderr, "      (no descriptor write in that 4 KB table page within the ring window; it may be older)\n");
     else
         fprintf(stderr, "      (%d writes in that page, %d shown)\n", page_writes, seen < 24 ? seen : 24);
     for (uint64_t s = g_pte_writes < 8 ? 1 : g_pte_writes - 7; s <= g_pte_writes; s++) {
