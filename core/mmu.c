@@ -1010,8 +1010,8 @@ int hv_tlb_refill(HvCpu *cpu, uint64_t va, uint32_t flags) {
     static __thread uint64_t loop_va;
     static __thread uint32_t loop_fl, loop_n;
     if (ok && va == loop_va && flags == loop_fl && ++loop_n >= 3) {
-        static _Atomic int said;
-        if (atomic_fetch_add(&said, 1) < 4)
+        static int said;
+        if (__atomic_fetch_add(&said, 1, __ATOMIC_RELAXED) < 4)
             fprintf(stderr, "hengevm: TLB-REFILL loop: va %llx flags %x filled %u times and still misses; helper takes it (tag %llx addend %llx table %d)\n",
                     (unsigned long long)va, flags, loop_n, (unsigned long long)tag, (unsigned long long)e->addend, table);
         loop_n = 0;
