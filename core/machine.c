@@ -597,6 +597,7 @@ int hv_phys_read(HvMachine *m, uint64_t pa, void *buf, unsigned len) {
 #define HV_PTE_RING 4096
 typedef struct {
     uint64_t seq, pc, pa, val;
+    uint64_t x20, x25; /* the page-table mapper's loop state, for 414c75b8/414c7690 */
 } HvPteWrite;
 static HvPteWrite g_pte[HV_PTE_RING];
 static uint64_t g_pte_seq, g_pte_writes;
@@ -609,6 +610,8 @@ static void pte_ring_note(HvMachine *m, uint64_t pa, const void *buf, unsigned l
     g_pte_writes++;
     HvPteWrite *e = &g_pte[g_pte_writes & (HV_PTE_RING - 1)];
     e->seq = g_pte_writes, e->pc = m->access_pc, e->pa = pa, e->val = v;
+    e->x20 = m->cpu ? m->cpu->x[20] : 0;
+    e->x25 = m->cpu ? m->cpu->x[25] : 0;
 }
 
 /* Called where a walk came up short: the table page it stopped in, and the
@@ -646,8 +649,9 @@ void hv_pte_report(HvMachine *m, uint64_t tbl, uint64_t idx) {
         HvPteWrite *e = &g_pte[s & (HV_PTE_RING - 1)];
         if (e->seq != s) continue;
         last_global++;
-        fprintf(stderr, "      last: seq %llu pc %llx @%llx = %016llx\n", (unsigned long long)e->seq,
-                (unsigned long long)e->pc, (unsigned long long)e->pa, (unsigned long long)e->val);
+        fprintf(stderr, "      last: seq %llu pc %llx @%llx = %016llx x20 %llx\n", (unsigned long long)e->seq,
+                (unsigned long long)e->pc, (unsigned long long)e->pa, (unsigned long long)e->val,
+                (unsigned long long)e->x20);
     }
     /* What ran right after the earliest write to this table page -- usually the
        moment it was created: the next descriptor writes say whether the code
@@ -663,9 +667,10 @@ void hv_pte_report(HvMachine *m, uint64_t tbl, uint64_t idx) {
             for (uint64_t s = earliest; s <= g_pte_writes && s <= earliest + 20; s++) {
                 HvPteWrite *e = &g_pte[s & (HV_PTE_RING - 1)];
                 if (e->seq != s) continue;
-                fprintf(stderr, "        %+lld seq %llu pc %llx @%llx = %016llx\n", (long long)(s - earliest),
-                        (unsigned long long)e->seq, (unsigned long long)e->pc, (unsigned long long)e->pa,
-                        (unsigned long long)e->val);
+                fprintf(stderr, "        %+lld seq %llu pc %llx @%llx = %016llx x20 %llx x25 %llx\n",
+                        (long long)(s - earliest), (unsigned long long)e->seq, (unsigned long long)e->pc,
+                        (unsigned long long)e->pa, (unsigned long long)e->val, (unsigned long long)e->x20,
+                        (unsigned long long)e->x25);
             }
         }
     }
