@@ -164,6 +164,7 @@ static void diag_dump_all(HvCpu *cpu) {
     if (cpu->ttbr0_prev && ((cpu->ttbr0_prev & 0x0000fffffffff000ull) != (cpu->ttbr0_el1 & 0x0000fffffffff000ull)))
         diag_tree(cpu, cpu->ttbr0_prev & 0x0000fffffffff000ull, "ttbr0_prev");
     hv_pte_ring_dump();
+    hv_tlb_ev_dump();
     fprintf(stderr, "  ==== full dump end ====\n");
 }
 

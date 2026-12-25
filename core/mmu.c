@@ -139,19 +139,54 @@ void hv_mmu_walk(HvCpu *cpu, uint64_t va, HvAccess acc, int el, HvWalk *out) {
 
 int hv_tlb_tmajor;
 
+/* ---- stale-TLB hunt (temporary): a ring of TLB fills and flushes, and a
+   walk-vs-TLB comparison on the first write to every page. ---- */
+typedef struct { uint64_t seq, kind, va, pa, pa2; } HvTlbEv;
+#define HV_TLB_EV 1024
+static HvTlbEv g_tlbev[HV_TLB_EV];
+static uint64_t g_tlbevn;
+static uint64_t g_chkpg[16];
+static int g_chki;
+static void hv_tlb_ev(uint64_t kind, uint64_t va, uint64_t pa, uint64_t pa2) {
+    HvTlbEv *e = &g_tlbev[++g_tlbevn & (HV_TLB_EV - 1)];
+    e->seq = g_tlbevn; e->kind = kind; e->va = va; e->pa = pa; e->pa2 = pa2;
+}
+void hv_tlb_ev_dump(void) {
+    uint64_t first = g_tlbevn < HV_TLB_EV ? 1 : g_tlbevn - HV_TLB_EV + 1;
+    fprintf(stderr, "  tlb ev: %llu events (1 fill, 2 flush-all, 3 flush-user, 4 flush-va, 9 mismatch)\n",
+            (unsigned long long)g_tlbevn);
+    for (uint64_t s = first; s <= g_tlbevn; s++) {
+        if (s + 200 < g_tlbevn) continue;
+        HvTlbEv *e = &g_tlbev[s & (HV_TLB_EV - 1)];
+        fprintf(stderr, "    ev %llu k%llu va %llx pa %llx pa2 %llx\n", (unsigned long long)e->seq,
+                (unsigned long long)e->kind, (unsigned long long)e->va, (unsigned long long)e->pa,
+                (unsigned long long)e->pa2);
+    }
+}
+static void tlb_vs_walk(HvCpu *cpu, uint64_t va, int el, uint64_t tlb_pa) {
+    uint64_t pg = va & ~PAGE_MASK;
+    for (int i = 0; i < 16; i++)
+        if (g_chkpg[i] == pg) return;
+    g_chkpg[g_chki++ & 15] = pg;
+    HvWalk chk;
+    hv_mmu_walk(cpu, va, HV_ACC_WRITE, el, &chk);
+    if (!chk.fsc && ((chk.pa ^ tlb_pa) & ~PAGE_MASK)) {
+        fprintf(stderr, "  TLB-STALE? va %llx tlb_pa %llx walk_pa %llx pc %llx el %d\n",
+                (unsigned long long)va, (unsigned long long)tlb_pa, (unsigned long long)chk.pa,
+                (unsigned long long)cpu->pc, el);
+        hv_tlb_ev(9, va, tlb_pa, chk.pa);
+    }
+}
+
+
 void hv_tlb_flush(HvCpu *cpu) {
     if (cpu->m) cpu->m->stats.tlb_flushes++;
     if (cpu->m) cpu->m->stats.reset_why[0]++;
     hv_ijc_reset(cpu, 0); /* mappings changed: branch targets cached by VA are no longer trusted */
     hv_ijc_reset(cpu, 1);
-    /* Only the entries filled since the last flush can be valid (both logs, unless one ran over). */
-    uint32_t nu = cpu->nuser_fills, nk = cpu->nkernel_fills;
-    if (nu <= HV_USER_FILLS && nk <= HV_KERNEL_FILLS) {
-        for (uint32_t k = 0; k < nu; k++) memset(&cpu->tlb[cpu->user_fills[k]], 0x80, sizeof cpu->tlb[0]);
-        for (uint32_t k = 0; k < nk; k++) memset(&cpu->tlb[cpu->kernel_fills[k]], 0x80, sizeof cpu->tlb[0]);
-    } else {
-        memset(cpu->tlb, 0x80, sizeof cpu->tlb);
-    }
+    hv_tlb_ev(2, 0, 0, 0);
+    /* STALE-TLB HUNT: clear every entry, not only the fills logged since the last flush. */
+    memset(cpu->tlb, 0x80, sizeof cpu->tlb);
     cpu->nuser_fills = 0;
     cpu->nkernel_fills = 0;
     hv_tlb_stash_drop(cpu, -1);
@@ -688,6 +723,7 @@ static void fill_one(HvCpu *cpu, uint64_t va, int el, const HvWalk *w, uint64_t 
     if (cpu->m->watch_pa && (cpu->m->watch_pa & ~PAGE_MASK) == page_pa) e->write_tag = HV_TLB_INVALID;
     e->exec_tag = w->x ? hv_exec_key(page_va, e->addend) : HV_TLB_INVALID;
     if (e->write_tag != HV_TLB_INVALID) write_guard(cpu, ram, pg, hv_tlb_code(slot, table), e);
+    hv_tlb_ev(1, page_va, page_pa, (uint64_t)cpu->pc);
 }
 
 /* Entries one walk may fill ahead: a 64 KB guest page is 16 of them. A block
@@ -753,6 +789,7 @@ uint32_t hv_mmu_access(HvCpu *cpu, uint64_t va, HvAccess acc, int el, uint64_t *
             HvRam *ram = ram_of_host(cpu->m, host);
             if (ram) {
                 *pa = ram->pa + (uint64_t)(host - ram->host);
+                if (acc == HV_ACC_WRITE) tlb_vs_walk(cpu, va, el, *pa);
                 return 0;
             }
         }

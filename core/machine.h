@@ -338,6 +338,8 @@ int hv_phys_write(HvMachine *m, uint64_t pa, const void *buf, unsigned len);
 /* Diagnostics: the writes that landed in a page-table page, and who made them. */
 void hv_pte_report(HvMachine *m, uint64_t tbl, uint64_t idx);
 void hv_pte_ring_dump(void);
+/* Diagnostics: TLB fills/flushes (stale-TLB hunt) and walk-vs-TLB mismatches. */
+void hv_tlb_ev_dump(void);
 
 void hv_cpu_reset(HvCpu *cpu, HvMachine *m); /* CPU 0 */
 void hv_cpu_reset_index(HvCpu *cpu, HvMachine *m, uint32_t index);
