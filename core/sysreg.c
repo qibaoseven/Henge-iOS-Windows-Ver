@@ -282,6 +282,24 @@ static int write_reg(HvCpu *cpu, uint32_t reg, uint64_t v) {
                 hv_tlb_stash_drop(cpu, -1);
                 hv_ijc_switch(cpu);
             }
+            if ((old ^ v) & 0x0000ffffffffffffull) {
+                /* STALE-TLB HUNT (54eee41 log): Windows 11 ARM64 gives every process its own
+                   kernel-half root here, and the ASID moves with it. A kernel entry (bit 55 set)
+                   is therefore NOT global: VA ffffca6532994000 was filled under the first process
+                   (ttbr1 40146800 -> page 40146000) and still hit after a switch to ttbr1
+                   10e47d800, where the same VA maps that process's own table page 10e47d000.
+                   The TLB here tags nothing by ASID and a switch only stashes the user half, so
+                   drop the kernel half with the switch. (Diagnostic: whole TLB.) */
+                if (cpu->m->log) {
+                    static int told1;
+                    if (told1++ < 64)
+                        fprintf(stderr, "ttbr1: %llx -> %llx (ic %llu el%u)\n", (unsigned long long)old,
+                                (unsigned long long)v, (unsigned long long)cpu->icount, cpu->el);
+                }
+                hv_tlb_flush(cpu);
+                hv_tlb_stash_drop(cpu, -1);
+                hv_ijc_switch(cpu);
+            }
         }
         return 0;
     }
