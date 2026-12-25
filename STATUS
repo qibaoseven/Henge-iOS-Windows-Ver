@@ -1,8 +1,9 @@
-commit=4f2e56bbd187de98af5f10d1562483bf81004edd
+commit=6e71217e2be263ab1fd585b876ac99d5c457ee6a
 ref=main
-run_id=51801086371
-run_number=79
-time_utc=2026-12-25T14:41:52Z
+run_id=51802508541
+run_number=80
+time_utc=2026-12-25T14:57:27Z
 xcode=Xcode 26.6
 xcode27=skipped-no-secrets
-result=success
+result=failure
+log=none (xcodebuild never ran)
