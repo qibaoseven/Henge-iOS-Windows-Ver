@@ -412,6 +412,14 @@ int hv_sysreg_msr(HvCpu *cpu, uint32_t insn, uint64_t pc) {
     if (((insn >> 19) & 3) == 0) { /* MSR (immediate) to a PSTATE field */
         uint32_t op1 = (insn >> 16) & 7, op2 = (insn >> 5) & 7, imm = (insn >> 8) & 0xf;
         uint32_t field = op1 << 3 | op2;
+        /* CFINV (0xd500401f, FEAT_FlagM -- which ID_AA64ISAR0 advertises): invert NZCV.
+           Windows 11 PE user-mode code runs it (497 `undefined: ... insn d500401f el0`
+           in f3ad109's log, same offset 0x135c in every process); it is legal at EL0. */
+        if (insn == 0xd500401fu) {
+            cpu->nzcv ^= 0xf0000000ull;
+            irq_check(cpu);
+            return 0;
+        }
         if (cpu->el == 0 && field != 036 && field != 037 && field != 031 && field != 032) return undefined(cpu, pc);
         if (cpu->el == 0 && (field == 036 || field == 037) && !((cpu->sctlr_el1 >> 9) & 1)) return undefined(cpu, pc);
         switch (field) {
