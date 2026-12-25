@@ -565,6 +565,18 @@ int hv_sysreg_sys(HvCpu *cpu, uint32_t insn, uint64_t pc) {
            it to its own TLB, and this one waits until they have (a TLBI has
            finished for everyone once the DSB after it completes). */
         HvMachine *m = cpu->m;
+        hv_tlbi_log(cpu, op1, crn, crm, op2, xt);
+        /* STALE-TLB HUNT (diagnostic hammer, temporary): whatever the TLBI names, every CPU
+           drops its whole TLB and branch cache, and this one waits until they have. */
+        hv_tlb_flush(cpu);
+        if (m && m->ncpus > 1) {
+            uint64_t seqs[HV_MAX_CPUS] = {0};
+            for (int i = 0; i < m->ncpus; i++)
+                if (m->cpus[i] && m->cpus[i] != cpu) seqs[i] = hv_cpu_post(m->cpus[i], HV_REQ_TLB_ALL);
+            for (int i = 0; i < m->ncpus; i++)
+                if (seqs[i]) hv_cpu_sync(cpu, m->cpus[i], seqs[i]);
+        }
+        return 0;
         hv_tlbi_apply(cpu, op1, crn, crm, op2, xt);
         int broadcast = (crm == 1 || crm == 2 || crm == 3 || crm == 5) && m && m->ncpus > 1;
         if (broadcast) {

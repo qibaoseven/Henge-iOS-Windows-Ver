@@ -145,8 +145,8 @@ typedef struct { uint64_t seq, kind, va, pa, pa2; } HvTlbEv;
 #define HV_TLB_EV 1024
 static HvTlbEv g_tlbev[HV_TLB_EV];
 static uint64_t g_tlbevn;
-static uint64_t g_chkpg[16];
-static int g_chki;
+static __thread uint64_t g_chkpg[64];
+static __thread int g_chki;
 static void hv_tlb_ev(uint64_t kind, uint64_t va, uint64_t pa, uint64_t pa2) {
     HvTlbEv *e = &g_tlbev[++g_tlbevn & (HV_TLB_EV - 1)];
     e->seq = g_tlbevn; e->kind = kind; e->va = va; e->pa = pa; e->pa2 = pa2;
@@ -165,17 +165,49 @@ void hv_tlb_ev_dump(void) {
 }
 static void tlb_vs_walk(HvCpu *cpu, uint64_t va, int el, uint64_t tlb_pa) {
     uint64_t pg = va & ~PAGE_MASK;
-    for (int i = 0; i < 16; i++)
+    for (int i = 0; i < 64; i++)
         if (g_chkpg[i] == pg) return;
-    g_chkpg[g_chki++ & 15] = pg;
+    g_chkpg[g_chki++ & 63] = pg;
     HvWalk chk;
-    hv_mmu_walk(cpu, va, HV_ACC_WRITE, el, &chk);
+    hv_mmu_walk(cpu, va, HV_ACC_READ, el, &chk);
     if (!chk.fsc && ((chk.pa ^ tlb_pa) & ~PAGE_MASK)) {
-        fprintf(stderr, "  TLB-STALE? va %llx tlb_pa %llx walk_pa %llx pc %llx el %d\n",
+        fprintf(stderr, "  TLB-STALE? va %llx tlb_pa %llx walk_pa %llx pc %llx el %d cpu %u\n",
                 (unsigned long long)va, (unsigned long long)tlb_pa, (unsigned long long)chk.pa,
-                (unsigned long long)cpu->pc, el);
+                (unsigned long long)cpu->pc, el, cpu->index);
+        for (int t = 0; t < 3; t++) {
+            HvTlbEntry *e = hv_tlb_ent(cpu, (uint32_t)(va >> HV_TLB_PAGE_BITS) & (HV_TLB_SIZE - 1), t);
+            fprintf(stderr, "    tbl %d read %llx write %llx exec %llx addend %llx (host for page %llx)\n", t,
+                    (unsigned long long)e->read_tag, (unsigned long long)e->write_tag,
+                    (unsigned long long)e->exec_tag, (unsigned long long)e->addend,
+                    (unsigned long long)((uint64_t)(uintptr_t)(va + (uint64_t)e->addend)));
+        }
+        fprintf(stderr, "    context: sctlr %llx ttbr0 %llx ttbr1 %llx tcr %llx daif %llx pstate_extra %llx\n",
+                (unsigned long long)cpu->sctlr_el1, (unsigned long long)cpu->ttbr0_el1,
+                (unsigned long long)cpu->ttbr1_el1, (unsigned long long)cpu->tcr_el1,
+                (unsigned long long)cpu->daif, (unsigned long long)cpu->pstate_extra);
         hv_tlb_ev(9, va, tlb_pa, chk.pa);
+        uint64_t first = g_tlbevn < HV_TLB_EV ? 1 : g_tlbevn - HV_TLB_EV + 1;
+        uint64_t from = g_tlbevn > 48 ? g_tlbevn - 48 : first;
+        fprintf(stderr, "    last events (%llu..%llu of %llu):\n", (unsigned long long)from, (unsigned long long)g_tlbevn, (unsigned long long)g_tlbevn);
+        for (uint64_t sq = from; sq <= g_tlbevn; sq++) {
+            HvTlbEv *e = &g_tlbev[sq & (HV_TLB_EV - 1)];
+            if (e->kind == 5) /* TLBI: va=pc, pa=xt, pa2=cpu<<24|op1<<16|crn<<12|crm<<8|op2 */
+                fprintf(stderr, "      ev %llu k5 cpu %llu tlbi op1 %llu crn %llu crm %llu op2 %llu xt %llx pc %llx\n",
+                        (unsigned long long)e->seq, (unsigned long long)(e->pa2 >> 24),
+                        (unsigned long long)((e->pa2 >> 16) & 7), (unsigned long long)((e->pa2 >> 12) & 15),
+                        (unsigned long long)((e->pa2 >> 8) & 15), (unsigned long long)(e->pa2 & 7),
+                        (unsigned long long)e->pa, (unsigned long long)e->va);
+            else
+                fprintf(stderr, "      ev %llu k%llu va %llx pa %llx pa2 %llx\n", (unsigned long long)e->seq,
+                        (unsigned long long)e->kind, (unsigned long long)e->va, (unsigned long long)e->pa,
+                        (unsigned long long)e->pa2);
+        }
     }
+}
+/* TLBI log (kind 5) for the ring. */
+void hv_tlbi_log(HvCpu *cpu, uint32_t op1, uint32_t crn, uint32_t crm, uint32_t op2, uint64_t xt) {
+    hv_tlb_ev(5, (uint64_t)cpu->pc, xt, ((uint64_t)(cpu->index & 0xff) << 24) | ((uint64_t)(op1 & 7) << 16) |
+              ((uint64_t)(crn & 15) << 12) | ((uint64_t)(crm & 15) << 8) | (uint64_t)(op2 & 7));
 }
 
 
@@ -789,7 +821,7 @@ uint32_t hv_mmu_access(HvCpu *cpu, uint64_t va, HvAccess acc, int el, uint64_t *
             HvRam *ram = ram_of_host(cpu->m, host);
             if (ram) {
                 *pa = ram->pa + (uint64_t)(host - ram->host);
-                if (acc == HV_ACC_WRITE) tlb_vs_walk(cpu, va, el, *pa);
+                tlb_vs_walk(cpu, va, el, *pa);
                 return 0;
             }
         }

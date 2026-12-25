@@ -340,6 +340,7 @@ void hv_pte_report(HvMachine *m, uint64_t tbl, uint64_t idx);
 void hv_pte_ring_dump(void);
 /* Diagnostics: TLB fills/flushes (stale-TLB hunt) and walk-vs-TLB mismatches. */
 void hv_tlb_ev_dump(void);
+void hv_tlbi_log(HvCpu *cpu, uint32_t op1, uint32_t crn, uint32_t crm, uint32_t op2, uint64_t xt);
 
 void hv_cpu_reset(HvCpu *cpu, HvMachine *m); /* CPU 0 */
 void hv_cpu_reset_index(HvCpu *cpu, HvMachine *m, uint32_t index);
