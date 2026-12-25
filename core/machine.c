@@ -676,6 +676,22 @@ void hv_pte_report(HvMachine *m, uint64_t tbl, uint64_t idx) {
     }
 }
 
+/* Every descriptor write the ring still holds, in order: the whole history of
+   how the page tables got to their current state. */
+void hv_pte_ring_dump(void) {
+    uint64_t first = g_pte_writes < HV_PTE_RING ? 1 : g_pte_writes - HV_PTE_RING + 1;
+    fprintf(stderr, "  pte ring: %llu writes total, seq %llu..%llu\n", (unsigned long long)g_pte_writes,
+            (unsigned long long)first, (unsigned long long)g_pte_writes);
+    for (uint64_t s = first; s <= g_pte_writes; s++) {
+        HvPteWrite *e = &g_pte[s & (HV_PTE_RING - 1)];
+        if (e->seq != s) continue;
+        fprintf(stderr, "    seq %llu pc %llx @%llx = %016llx x20 %llx x25 %llx\n", (unsigned long long)e->seq,
+                (unsigned long long)e->pc, (unsigned long long)e->pa, (unsigned long long)e->val,
+                (unsigned long long)e->x20, (unsigned long long)e->x25);
+    }
+    fprintf(stderr, "  pte ring end\n");
+}
+
 int hv_phys_write(HvMachine *m, uint64_t pa, const void *buf, unsigned len) {
     HvRam *r = hv_ram_lookup(m, pa);
     if (r && pa + len - r->pa <= r->size) {        if (r->readonly) return 0; /* ROM: writes are ignored */

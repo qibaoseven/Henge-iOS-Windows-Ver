@@ -93,6 +93,79 @@ void hv_raise_sync(HvCpu *cpu, uint32_t ec, uint32_t iss, uint64_t far, uint64_t
    halt loop somewhere else, and the page that could not be executed is not
    near it. The stall dump reads these to dump that page as well. */
 uint64_t hv_undef_pc, hv_undef_lr;
+/* ---- one-shot full state dump ---------------------------------------------
+   Printed once per boot, at the first fault that gets a detail report: every
+   register, the whole page-table tree of each root, and the whole descriptor
+   ring. Slow and long, but it costs one boot, not one API. */
+static int diag_all_done;
+
+static void diag_tree(HvCpu *cpu, uint64_t root, const char *name) {
+    fprintf(stderr, "  tree %s root %llx:\n", name, (unsigned long long)root);
+    for (uint32_t i0 = 0; i0 < 512; i0++) {
+        uint64_t d0;
+        if (hv_phys_read(cpu->m, root + i0 * 8, &d0, 8) || !(d0 & 1)) continue;
+        if (!(d0 & 2)) {
+            fprintf(stderr, "    L0[%u] block %016llx\n", i0, (unsigned long long)d0);
+            continue;
+        }
+        uint64_t t1 = d0 & 0x0000fffffffff000ull;
+        for (uint32_t i1 = 0; i1 < 512; i1++) {
+            uint64_t d1;
+            if (hv_phys_read(cpu->m, t1 + i1 * 8, &d1, 8) || !(d1 & 1)) continue;
+            if (!(d1 & 2)) {
+                fprintf(stderr, "    L0[%u] L1[%u] block %016llx\n", i0, i1, (unsigned long long)d1);
+                continue;
+            }
+            uint64_t t2 = d1 & 0x0000fffffffff000ull;
+            for (uint32_t i2 = 0; i2 < 512; i2++) {
+                uint64_t d2;
+                if (hv_phys_read(cpu->m, t2 + i2 * 8, &d2, 8) || !(d2 & 1)) continue;
+                if (!(d2 & 2)) {
+                    fprintf(stderr, "    L0[%u] L1[%u] L2[%u] block %016llx\n", i0, i1, i2, (unsigned long long)d2);
+                    continue;
+                }
+                uint64_t t3 = d2 & 0x0000fffffffff000ull;
+                uint32_t n = 0, first = 0, last = 0, prev = 0, gaps = 0;
+                uint64_t fv = 0, lv = 0;
+                for (uint32_t i3 = 0; i3 < 512; i3++) {
+                    uint64_t d3;
+                    if (hv_phys_read(cpu->m, t3 + i3 * 8, &d3, 8) || !(d3 & 1)) continue;
+                    if (!n) { first = i3; fv = d3; }
+                    else if (i3 != prev + 1) gaps++;
+                    last = i3; lv = d3; prev = i3; n++;
+                }
+                fprintf(stderr, "    L0[%u] L1[%u] L2[%u] -> L3 %llx: %u/512 idx %u..%u gaps %u first %016llx last %016llx\n",
+                        i0, i1, i2, (unsigned long long)t3, n, first, last, gaps,
+                        (unsigned long long)fv, (unsigned long long)lv);
+            }
+        }
+    }
+}
+
+static void diag_dump_all(HvCpu *cpu) {
+    if (diag_all_done || !cpu->m->log) return;
+    diag_all_done = 1;
+    fprintf(stderr, "  ==== full dump ====\n");
+    for (int i = 0; i < 31; i++)
+        fprintf(stderr, "    x%-2d %016llx%s", i, (unsigned long long)cpu->x[i], (i % 3 == 2) ? "\n" : "");
+    fprintf(stderr, "\n    sp %llx sp_el0 %llx pc %llx elr %llx spsr %llx esr %llx far %llx nzcv %llx daif %llx\n",
+            (unsigned long long)cpu->sp, (unsigned long long)cpu->sp_el0, (unsigned long long)cpu->pc,
+            (unsigned long long)cpu->elr_el1, (unsigned long long)cpu->spsr_el1, (unsigned long long)cpu->esr_el1,
+            (unsigned long long)cpu->far_el1, (unsigned long long)cpu->nzcv, (unsigned long long)cpu->daif);
+    fprintf(stderr, "    sctlr %llx ttbr0 %llx ttbr1 %llx tcr %llx mair %llx vbar %llx contextidr %llx tpidr0 %llx tpidr1 %llx\n",
+            (unsigned long long)cpu->sctlr_el1, (unsigned long long)cpu->ttbr0_el1,
+            (unsigned long long)cpu->ttbr1_el1, (unsigned long long)cpu->tcr_el1,
+            (unsigned long long)cpu->mair_el1, (unsigned long long)cpu->vbar_el1,
+            (unsigned long long)cpu->contextidr_el1, (unsigned long long)cpu->tpidr_el0,
+            (unsigned long long)cpu->tpidr_el1);
+    diag_tree(cpu, cpu->ttbr0_el1 & 0x0000fffffffff000ull, "ttbr0");
+    if ((cpu->ttbr1_el1 & 0x0000fffffffff000ull) != (cpu->ttbr0_el1 & 0x0000fffffffff000ull))
+        diag_tree(cpu, cpu->ttbr1_el1 & 0x0000fffffffff000ull, "ttbr1");
+    if (cpu->ttbr0_prev && ((cpu->ttbr0_prev & 0x0000fffffffff000ull) != (cpu->ttbr0_el1 & 0x0000fffffffff000ull)))
+        diag_tree(cpu, cpu->ttbr0_prev & 0x0000fffffffff000ull, "ttbr0_prev");
+    hv_pte_ring_dump();
+    fprintf(stderr, "  ==== full dump end ====\n");
+}
 
 void hv_raise_undef(HvCpu *cpu, uint64_t pc) {
     static int reported;
@@ -138,6 +211,7 @@ void hv_raise_undef(HvCpu *cpu, uint64_t pc) {
                 fp = fr[0];
             }
             fprintf(stderr, "\n  vbar %llx\n", (unsigned long long)cpu->vbar_el1);
+            diag_dump_all(cpu);
         }
     }
     hv_raise_sync(cpu, HV_EC_UNKNOWN, 0, 0, pc);
@@ -284,6 +358,7 @@ void hv_raise_abort(HvCpu *cpu, int insn, uint64_t va, uint32_t fsc, int wnr, in
             }
             fprintf(stderr, "\n");
         }
+        diag_dump_all(cpu);
     }
     uint32_t ec = insn ? (cpu->el ? HV_EC_IABT_SAME : HV_EC_IABT_LOWER)
                        : (cpu->el ? HV_EC_DABT_SAME : HV_EC_DABT_LOWER);
