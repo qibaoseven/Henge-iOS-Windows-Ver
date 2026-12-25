@@ -3,6 +3,8 @@
 
 #ifdef __APPLE__
 #include <CoreFoundation/CoreFoundation.h>
+#include <dlfcn.h>
+#include <mach/mach.h>
 #include <os/lock.h>
 #include <pthread/qos.h>
 #endif
@@ -206,11 +208,48 @@ static unsigned long long stall_write(HvCpu *c, FILE *f, uint64_t from, uint64_t
 
 /* The guest has not left one PC for five seconds: say where it is, what the
    code there is, and what the addresses it holds point at. */
+#ifdef __APPLE__
+/* Where the vCPU thread itself is, not the guest: a stall with icount frozen and
+   no block entered is the host side stuck (helper, lock, JIT-internal loop),
+   and the guest PC says nothing about that. JIT offsets are from m->jit.base. */
+static void stall_host_thread(HvCpu *c) {
+    if (!c->pc_state || !c->pc_state->thread) return;
+    arm_thread_state64_t st;
+    mach_msg_type_number_t n = ARM_THREAD_STATE64_COUNT;
+    if (thread_get_state((thread_act_t)c->pc_state->thread, ARM_THREAD_STATE64, (thread_state_t)&st, &n) != KERN_SUCCESS) {
+        fprintf(stderr, "  host thread: thread_get_state failed\n");
+        return;
+    }
+    uintptr_t pc = (uintptr_t)arm_thread_state64_get_pc(st), lr = (uintptr_t)arm_thread_state64_get_lr(st);
+    uintptr_t fp = (uintptr_t)arm_thread_state64_get_fp(st), sp = (uintptr_t)arm_thread_state64_get_sp(st);
+    HvMachine *m = c->m;
+    uintptr_t lo = (uintptr_t)m->jit.base, hi = lo + (uintptr_t)m->jit.capacity * 4;
+    int jit = pc >= lo && pc < hi;
+    fprintf(stderr, "  host thread: pc %p (%s", (void *)pc, jit ? "JIT rx+" : "host");
+    if (jit) fprintf(stderr, "%#lx", (unsigned long)(pc - lo));
+    else {
+        Dl_info di;
+        if (dladdr((void *)pc, &di) && di.dli_sname) fprintf(stderr, " %s", di.dli_sname);
+        else if (dladdr((void *)pc, &di)) fprintf(stderr, " +%#lx in image", (unsigned long)(pc - (uintptr_t)di.dli_fbase));
+    }
+    fprintf(stderr, ") lr %p fp %p sp %p\n", (void *)lr, (void *)fp, (void *)sp);
+    if (jit) {
+        /* The guest address this JIT code belongs to is not stored; the host LR
+           and the block's hash is enough to find it from the offset in the log. */
+        fprintf(stderr, "  host in JIT: lr %s JIT rx+%#lx / host %p\n", lr >= lo && lr < hi ? "in" : "not in",
+                lr >= lo && lr < hi ? (unsigned long)(lr - lo) : 0ul, (void *)lr);
+    }
+}
+#endif
+
 static void stall_dump(HvCpu *c) {
     uint64_t pc = c->pc;
     c->stall_reported++;
     fprintf(stderr, "\nwinvm: *** cpu %u has not left pc %llx el%u for %u s (ic %llu): the guest is waiting, not booting ***\n",
             c->index, (unsigned long long)pc, c->el, (unsigned)c->stall_n, (unsigned long long)c->icount);
+#ifdef __APPLE__
+    stall_host_thread(c);
+#endif
     fprintf(stderr, "  daif %llx sctlr %llx vbar %llx ttbr0 %llx ttbr1 %llx tcr %llx\n",
             (unsigned long long)c->daif, (unsigned long long)c->sctlr_el1, (unsigned long long)c->vbar_el1,
             (unsigned long long)c->ttbr0_el1, (unsigned long long)c->ttbr1_el1, (unsigned long long)c->tcr_el1);
@@ -560,13 +599,14 @@ int hv_winvm_create(const HvWinVmConfig *c, char *err, size_t errlen) {
 
     m.log = c->log;
     m.stats_interval = c->stats_interval;
-    if (getenv("HV_SLOW_MEM")) m.slow_mem = 1;
-    /* slow_mem: force every load and store through hv_mem_emulate. The direct JIT
-       access path still has a mapping bug -- 45e6c05 (HV_SLOW_MEM off) reaches the
-       main CPU's secondary-CPU wait at ~100 s and freezes there with c1..c3 still at
-       pc=0, while the emulate-only path boots past it. Keep this forced on until
-       that direct-access bug is fixed; HV_SLOW_MEM=0 does not turn it off here. */
-    m.slow_mem = 1;
+    /* slow_mem sends every load and store through hv_mem_emulate (about 16x
+       slower); the direct JIT access path is the default again. 45e6c05 froze
+       around 150 s with the direct path, guest PC parked in one block and
+       icount/blocks frozen: the signature of a refill retry inside a block,
+       which hv_tlb_refill now breaks out of (TLB-REFILL loop). If it still
+       stalls, the stall dump names the host thread's own PC. HV_SLOW_MEM=1
+       goes back to the emulate-only path. */
+    m.slow_mem = getenv("HV_SLOW_MEM") && atoi(getenv("HV_SLOW_MEM")) != 0;
     ncpus = c->ncpus < 1 ? 1 : c->ncpus > HV_MAX_CPUS ? HV_MAX_CPUS : c->ncpus;
     m.big_lock_on = ncpus > 1 && getenv("HV_BIG_LOCK") != NULL;
 

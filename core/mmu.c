@@ -1001,7 +1001,24 @@ int hv_tlb_refill(HvCpu *cpu, uint64_t va, uint32_t flags) {
     HvTlbEntry *e = hv_tlb_ent(cpu, (va >> HV_TLB_PAGE_BITS) & (HV_TLB_SIZE - 1), table);
     uint64_t tag = write ? e->write_tag : e->read_tag;
     if (cpu->m->stats_interval) cpu->m->stats.refills++;
-    return tag != HV_TLB_INVALID && tag + HV_TLB_ADJ == (va & ~(uint64_t)PAGE_MASK) ? 0 : 1;
+    int ok = tag != HV_TLB_INVALID && tag + HV_TLB_ADJ == (va & ~(uint64_t)PAGE_MASK);
+    /* "Filled" makes the block run the instruction again from its start; if that
+       access misses again the block retries forever without ever returning to
+       the dispatcher (icount and the block counter stand still, the thread
+       burns a core). Count consecutive successes for one (va, flags); a third
+       one is that loop: send this access to the helper, which does it itself. */
+    static __thread uint64_t loop_va;
+    static __thread uint32_t loop_fl, loop_n;
+    if (ok && va == loop_va && flags == loop_fl && ++loop_n >= 3) {
+        static _Atomic int said;
+        if (atomic_fetch_add(&said, 1) < 4)
+            fprintf(stderr, "hengevm: TLB-REFILL loop: va %llx flags %x filled %u times and still misses; helper takes it (tag %llx addend %llx table %d)\n",
+                    (unsigned long long)va, flags, loop_n, (unsigned long long)tag, (unsigned long long)e->addend, table);
+        loop_n = 0;
+        return 1;
+    }
+    if (!ok || va != loop_va || flags != loop_fl) loop_va = va, loop_fl = flags, loop_n = ok ? 1 : 0;
+    return ok ? 0 : 1;
 }
 
 /* Put block b in this CPU's indirect-branch cache under its VA (b->va must be in
