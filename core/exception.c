@@ -100,12 +100,20 @@ uint64_t hv_undef_pc, hv_undef_lr;
 static int diag_all_done;
 
 static void diag_tree(HvCpu *cpu, uint64_t root, const char *name) {
+    /* One line per L3 table was 1.5M lines / 180 MB of log for a kernel with a few
+       hundred thousand mapped pages, almost all of them "512/512 gaps 0". Print the
+       totals per root and only the L3 tables that are partial or have gaps (that is
+       what a broken mapping looks like); cap the detail so a truly wrecked tree
+       cannot flood the log either. */
+    unsigned nl3 = 0, npart = 0, ngap = 0, nblock = 0, shown = 0, skipped = 0;
     fprintf(stderr, "  tree %s root %llx:\n", name, (unsigned long long)root);
     for (uint32_t i0 = 0; i0 < 512; i0++) {
         uint64_t d0;
         if (hv_phys_read(cpu->m, root + i0 * 8, &d0, 8) || !(d0 & 1)) continue;
         if (!(d0 & 2)) {
-            fprintf(stderr, "    L0[%u] block %016llx\n", i0, (unsigned long long)d0);
+            nl3++, ngap++;
+            if (shown < 48) { shown++; fprintf(stderr, "    L0[%u] block %016llx\n", i0, (unsigned long long)d0); }
+            else skipped++;
             continue;
         }
         uint64_t t1 = d0 & 0x0000fffffffff000ull;
@@ -113,7 +121,9 @@ static void diag_tree(HvCpu *cpu, uint64_t root, const char *name) {
             uint64_t d1;
             if (hv_phys_read(cpu->m, t1 + i1 * 8, &d1, 8) || !(d1 & 1)) continue;
             if (!(d1 & 2)) {
-                fprintf(stderr, "    L0[%u] L1[%u] block %016llx\n", i0, i1, (unsigned long long)d1);
+                nblock++;
+                if (shown < 48) { shown++; fprintf(stderr, "    L0[%u] L1[%u] block %016llx\n", i0, i1, (unsigned long long)d1); }
+                else skipped++;
                 continue;
             }
             uint64_t t2 = d1 & 0x0000fffffffff000ull;
@@ -121,12 +131,15 @@ static void diag_tree(HvCpu *cpu, uint64_t root, const char *name) {
                 uint64_t d2;
                 if (hv_phys_read(cpu->m, t2 + i2 * 8, &d2, 8) || !(d2 & 1)) continue;
                 if (!(d2 & 2)) {
-                    fprintf(stderr, "    L0[%u] L1[%u] L2[%u] block %016llx\n", i0, i1, i2, (unsigned long long)d2);
+                    nblock++;
+                    if (shown < 48) { shown++; fprintf(stderr, "    L0[%u] L1[%u] L2[%u] block %016llx\n", i0, i1, i2, (unsigned long long)d2); }
+                    else skipped++;
                     continue;
                 }
                 uint64_t t3 = d2 & 0x0000fffffffff000ull;
                 uint32_t n = 0, first = 0, last = 0, prev = 0, gaps = 0;
                 uint64_t fv = 0, lv = 0;
+                nl3++;
                 for (uint32_t i3 = 0; i3 < 512; i3++) {
                     uint64_t d3;
                     if (hv_phys_read(cpu->m, t3 + i3 * 8, &d3, 8) || !(d3 & 1)) continue;
@@ -134,12 +147,21 @@ static void diag_tree(HvCpu *cpu, uint64_t root, const char *name) {
                     else if (i3 != prev + 1) gaps++;
                     last = i3; lv = d3; prev = i3; n++;
                 }
-                fprintf(stderr, "    L0[%u] L1[%u] L2[%u] -> L3 %llx: %u/512 idx %u..%u gaps %u first %016llx last %016llx\n",
-                        i0, i1, i2, (unsigned long long)t3, n, first, last, gaps,
-                        (unsigned long long)fv, (unsigned long long)lv);
+                if (n != 512) npart++;
+                if (gaps) ngap++;
+                if (n != 512 || gaps) {
+                    if (shown < 48) {
+                        shown++;
+                        fprintf(stderr, "    L0[%u] L1[%u] L2[%u] -> L3 %llx: %u/512 idx %u..%u gaps %u first %016llx last %016llx\n",
+                                i0, i1, i2, (unsigned long long)t3, n, first, last, gaps,
+                                (unsigned long long)fv, (unsigned long long)lv);
+                    } else skipped++;
+                }
             }
         }
     }
+    fprintf(stderr, "  tree %s root %llx: %u L3 tables, %u partial, %u with gaps, %u blocks; %u detailed lines shown, %u suppressed\n",
+            name, (unsigned long long)root, nl3, npart, ngap, nblock, shown, skipped);
 }
 
 static void diag_dump_all(HvCpu *cpu) {

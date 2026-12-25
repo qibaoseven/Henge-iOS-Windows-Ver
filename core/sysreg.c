@@ -63,6 +63,13 @@ static uint64_t timer_ctl(uint64_t ctl, uint64_t cval, uint64_t now) {
 /* EL0 is allowed only a few registers, some gated by SCTLR_EL1 / CNTKCTL_EL1. */
 static int el0_allowed(HvCpu *cpu, uint32_t reg, int write) {
     uint64_t k = cpu->cntkctl_el1;
+    /* PMU space (op0 3, CRn 9: PMCR/PMUSERENR/PMCCNTR_EL0..., and the CRn 14 event
+       counters). Real hardware would trap to EL1 while PMUSERENR_EL0.EN is clear;
+       f8f83b0's log has a user process at 0x7ff69f3a245c doing `mrs x8, pmccntr_el0`,
+       which this turned into an undefined instruction. Read the cycle counter (0 for
+       the config registers, writes ignored), as EL1 access already does. */
+    if ((reg >> 14) == 3 && (((reg >> 7) & 15) == 9 || (((reg >> 7) & 15) == 14 && ((reg >> 3) & 15) >= 8)))
+        return 1;
     switch (reg) {
     case R(3, 3, 4, 2, 0): case R(3, 3, 4, 4, 0): case R(3, 3, 4, 4, 1): /* NZCV, FPCR, FPSR */
     case R(3, 3, 13, 0, 2):                                               /* TPIDR_EL0 */
