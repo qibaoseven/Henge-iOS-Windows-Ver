@@ -7,16 +7,16 @@ hengevm: el1 at user pc 13fe1b1f8: previous block 47a65854 flags 5 (18 insns), e
   recent: 47a66fd1 47a66ff5 47a66ff9 47a6f02d 47a67001 47a67009 47a6c115 47a6703d 47a670c9 47a742b1 47a6a61d 47a742c1 47a670e9 47a6717d 13fe1b185 47a65855
 hengevm: el1 at user pc 13fe1b214: previous block 13fe1b1f8 flags 5 (6 insns), exit reason 1, why 0, miss site 0, elr 0 spsr 0 x30 13fe1b1f8, fast resumes 0
   recent: 47a66ff5 47a66ff9 47a6f02d 47a67001 47a67009 47a6c115 47a6703d 47a670c9 47a742b1 47a6a61d 47a742c1 47a670e9 47a6717d 13fe1b185 47a65855 13fe1b1f9
-hengevm: el1 at user pc 13fe101a0: previous block 47a67c5c flags 5 (2 insns), exit reason 1, why 5, miss site 47a67194, elr 0 spsr 0 x30 47a67198, fast resumes 0
-  recent: 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a67c5d
+hengevm: el1 at user pc 13fe101a0: previous block 47a5f2f4 flags 5 (6 insns), exit reason 1, why 5, miss site 47a67194, elr 0 spsr 0 x30 47a67198, fast resumes 0
+  recent: 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5
 hengevm: unknown hypervisor call 0x80000000 (x1 0) at el1
 hengevm: unknown hypervisor call 0x84000050 (x1 0) at el1
 winvm: ramfb configured 800x600 stride=3200 fourcc=0x34325258 at PA 0x13c7a0000
-[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01Hwinvm-diag[  1s]: wall=1s frames=1 fb=800x600 lit=0 hash=161a2c83c7868eb pc0=13fd8e834 el1
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01Hwinvm-diag[  1s]: wall=1s frames=1 fb=800x600 lit=0 hash=161a2c83c7868eb pc0=13fe01048 el1
 winvm-cpu[  1s]: c0=13fe0102c/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[  1s]: cd1 READ cmds=0 (+0) bytes=0 (+0) last_lba=0 nblk=0
 winvm-io[  1s]: cd2 READ cmds=0 (+0) bytes=0 (+0) last_lba=0 nblk=0
-winvm-diag[  2s]: wall=2s frames=2 fb=800x600 lit=74 hash=dfa862e69aa02e1a pc0=13fd8e834 el1
+winvm-diag[  2s]: wall=2s frames=2 fb=800x600 lit=74 hash=dfa862e69aa02e1a pc0=13fd90a04 el1
 winvm-cpu[  2s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[  2s]: cd1 READ cmds=85 (+85) bytes=174080 (+174080) last_lba=262 nblk=1
 winvm-io[  2s]: cd2 READ cmds=32 (+32) bytes=65536 (+65536) last_lba=0 nblk=1
@@ -27,40 +27,35 @@ winvm-cpu[  3s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[  3s]: cd1 READ cmds=85 (+0) bytes=174080 (+0) last_lba=262 nblk=1
 winvm-io[  3s]: cd2 READ cmds=32 (+0) bytes=65536 (+0) last_lba=0 nblk=1
 winvm-diag: screenshot D:/a/_temp/diag/diag-01.png (wall=3s slot=1) saved
-winvm-diag[  4s]: wall=4s frames=4 fb=800x600 lit=114 hash=8f2e12db5ba8f992 pc0=13fd90a04 el1
+winvm-diag[  4s]: wall=4s frames=4 fb=800x600 lit=114 hash=8f2e12db5ba8f992 pc0=13fd8e81c el1
 winvm-cpu[  4s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[  4s]: cd1 READ cmds=85 (+0) bytes=174080 (+0) last_lba=262 nblk=1
 winvm-io[  4s]: cd2 READ cmds=32 (+0) bytes=65536 (+0) last_lba=0 nblk=1
 winvm-diag: screenshot D:/a/_temp/diag/diag-02.png (wall=4s slot=2) saved
-winvm-diag[  5s]: wall=5s frames=5 fb=800x600 lit=134 hash=d84328d4dcea313e pc0=13fd90a04 el1
+winvm-diag[  5s]: wall=5s frames=5 fb=800x600 lit=134 hash=d84328d4dcea313e pc0=13fd8e834 el1
 winvm-cpu[  5s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[  5s]: cd1 READ cmds=85 (+0) bytes=174080 (+0) last_lba=262 nblk=1
 winvm-io[  5s]: cd2 READ cmds=32 (+0) bytes=65536 (+0) last_lba=0 nblk=1
 winvm-diag: screenshot D:/a/_temp/diag/diag-03.png (wall=5s slot=3) saved
-winvm-diag[  6s]: wall=6s frames=6 fb=800x600 lit=154 hash=95c592dee508eb8a pc0=13fd91280 el1
-winvm-cpu[  6s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[  6s]: cd1 READ cmds=85 (+0) bytes=174080 (+0) last_lba=262 nblk=1
-winvm-io[  6s]: cd2 READ cmds=32 (+0) bytes=65536 (+0) last_lba=0 nblk=1
-winvm-diag: screenshot D:/a/_temp/diag/diag-04.png (wall=6s slot=4) saved
-stats     5s: blocks 0.05M/s, translated 3692/s (again: va 0% va+pa 0%; 0% of time, 4.4 insns, 17.5x), slow mem 17K/s, mrs 2337K/s msr 0K/s sys 3K/s, exc 0/s irq 65/s, tlb flush 5/s, fetch walks 2K/s, wfi 108/s (85% idle), flushes 0/s (smc 1 ic 0 full 0), blocks held 20291 (6 MB, 0 full flushes), chained 4051/s ijc fills 0K/s resets 2586/s, el1 pc 13fd8e81c
-  cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
-  cache drops/s: full 1, ASID 0, user VA 0, kernel VA 0, code 1 (whole user half 2582, filter full 0, big user range 0)
-  block hash: 20200 buckets used, 170 stale blocks, max chain 2, mean walk 1.0
+stats     6s: blocks 0.05M/s, translated 3683/s (again: va 0% va+pa 0%; 0% of time, 4.4 insns, 17.5x), slow mem 17K/s, mrs 2413K/s msr 0K/s sys 3K/s, exc 0/s irq 65/s, tlb flush 5/s, fetch walks 2K/s, wfi 108/s (85% idle), flushes 0/s (smc 1 ic 0 full 0), blocks held 20290 (6 MB, 0 full flushes), chained 4041/s ijc fills 0K/s resets 2580/s, el1 pc 13fd8e834
+  cpus: [0] on el1 pc 13fd8e834 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+  cache drops/s: full 1, ASID 0, user VA 0, kernel VA 0, code 1 (whole user half 2576, filter full 0, big user range 0)
+  block hash: 20199 buckets used, 170 stale blocks, max chain 2, mean walk 1.0
     worst: va 13fcb06a8 pa 13fcb06a8 flags 5 gen 0/0
     worst: va 47a6bc98 pa 47a6bc98 flags 5 gen 0/0
   code words: inline 35% out of line 55% literals 10%
   new code pages 49/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 41377, filters full 0, no mapping 0, no block yet 0; walked 0K/s
-  big user-range TLBIs/s: 1986 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
+  light lookups failed/s: odd 41284, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  big user-range TLBIs/s: 1981 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
   TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
   remote drop races/s: walking 0, filling 0, during 0
   inline words per insn 5.40: copy 41%x1.1 pcrel 5%x1.0 branch 19%x5.5 branch-reg 4%x14.8 memory 31%x10.8
   user light fills: shared region 0K/s, elsewhere 0K/s
   code-page protects/s: none 151, one entry 45, whole-TLB scans 0
   fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
-  WFE waits in place 0/s; exits chained as placed 607/s; SVC/ERET resumed in place 0/s
-  exit requests/s: TLBI posts 2, wakes 131 (of them device work 0), kick all 71, own 0
-  light refills 21K/s, light branch-cache fills 0K/s, chained to other pages 658/s
+  WFE waits in place 0/s; exits chained as placed 606/s; SVC/ERET resumed in place 0/s
+  exit requests/s: TLBI posts 2, wakes 129 (of them device work 0), kick all 68, own 0
+  light refills 21K/s, light branch-cache fills 0K/s, chained to other pages 656/s
   process switches: 0/s saved, 0/s restored (0 entries each)
   tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 16 el1 conflict 1
   slow mem causes K/s: mmio 16 code-page write 0 page end 1 tlb miss 1 other 0 entry-but-tag 1
@@ -69,12 +64,12 @@ stats     5s: blocks 0.05M/s, translated 3692/s (again: va 0% va+pa 0%; 0% of ti
   light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
   misses at: RET 0K/s, BR/BLR 41K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 2K/s
   entries 0.05M/s: chain fill 8%, kick 0%, exception/sysreg 0%, interrupt 0%, cached target 0%, cache miss 91%
-   S3_3_C14_C0_2: 2336401 reads 0 writes/sys per s
-   S1_0_C8_C7_3: 0 reads 3321 writes/sys per s
+   S3_3_C14_C0_2: 2412696 reads 0 writes/sys per s
+   S1_0_C8_C7_3: 0 reads 3313 writes/sys per s
    S3_3_C14_C3_2: 65 reads 65 writes/sys per s
    S1_3_C7_C4_1: 0 reads 128 writes/sys per s
    S3_0_C2_C0_2: 105 reads 0 writes/sys per s
-   S3_3_C14_C3_1: 66 reads 1 writes/sys per s
+   S3_3_C14_C3_1: 65 reads 1 writes/sys per s
    S3_0_C12_C12_0: 65 reads 0 writes/sys per s
    S3_0_C12_C12_1: 0 reads 65 writes/sys per s
    S3_3_C0_C0_1: 27 reads 0 writes/sys per s
@@ -83,6 +78,21 @@ stats     5s: blocks 0.05M/s, translated 3692/s (again: va 0% va+pa 0%; 0% of ti
    S3_0_C1_C0_2: 0 reads 1 writes/sys per s
    S3_0_C0_C7_0: 1 reads 0 writes/sys per s
    S3_0_C0_C4_0: 0 reads 0 writes/sys per s
+   mrs pc 13fe010ec lr 13fe01044: 2412441/s
+   mrs pc 13fc79bd8 lr 13fc76b7c: 184/s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 65/s
+   mrs pc 13fdda38c lr 13fdd9288: 65/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 65/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 65/s
+   mrs pc 13fd90640 lr 13fd8ee5c: 52/s
+   mrs pc 13fd90640 lr 13fd8e6b0: 51/s
+   mrs pc 47a75808 lr 47a6ea90: 13/s
+   mrs pc 47a75808 lr 47a6ea64: 13/s
+winvm-diag[  6s]: wall=6s frames=6 fb=800x600 lit=154 hash=95c592dee508eb8a pc0=13fd90a04 el1
+winvm-cpu[  6s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[  6s]: cd1 READ cmds=85 (+0) bytes=174080 (+0) last_lba=262 nblk=1
+winvm-io[  6s]: cd2 READ cmds=32 (+0) bytes=65536 (+0) last_lba=0 nblk=1
+winvm-diag: screenshot D:/a/_temp/diag/diag-04.png (wall=6s slot=4) saved
 BdsDxe: loading Boot0001 "UEFI Henge Virtual CD-ROM HENGE0001" from PciRoot(0x0)/Pci(0x3,0x0)/USB(0x2,0x0)
 BdsDxe: starting Boot0001 "UEFI Henge Virtual CD-ROM HENGE0001" from PciRoot(0x0)/Pci(0x3,0x0)/USB(0x2,0x0)
 winvm-diag[  7s]: wall=7s frames=7 fb=800x600 lit=2 hash=419f95f1c2652e1b pc0=13c4403b0 el1
@@ -99,25 +109,25 @@ winvm-cpu[  9s]: c0=13c4403b0/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[  9s]: cd1 READ cmds=165 (+0) bytes=1536000 (+0) last_lba=231648 nblk=16
 winvm-io[  9s]: cd2 READ cmds=32 (+0) bytes=65536 (+0) last_lba=0 nblk=1
 BdsDxe: failed to start Boot0001 "UEFI Henge Virtual CD-ROM HENGE0001" from PciRoot(0x0)/Pci(0x3,0x0)/USB(0x2,0x0): Time out
-stats     9s: blocks 0.02M/s, translated 2148/s (again: va 2% va+pa 0%; 0% of time, 5.0 insns, 14.3x), slow mem 2K/s, mrs 16374K/s msr 0K/s sys 1K/s, exc 0/s irq 9/s, tlb flush 86/s, fetch walks 2K/s, wfi 11/s (9% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 27604 (8 MB, 0 full flushes), chained 2343/s ijc fills 0K/s resets 498/s, el1 pc 13fca003c
-  cpus: [0] on el1 pc 13fca003c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
-  cache drops/s: full 86, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 327, filter full 0, big user range 0)
-  block hash: 27428 buckets used, 168 stale blocks, max chain 2, mean walk 1.0
+stats     9s: blocks 0.02M/s, translated 2171/s (again: va 2% va+pa 0%; 0% of time, 5.0 insns, 14.3x), slow mem 2K/s, mrs 15992K/s msr 0K/s sys 1K/s, exc 0/s irq 9/s, tlb flush 87/s, fetch walks 2K/s, wfi 11/s (8% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 27603 (8 MB, 0 full flushes), chained 2367/s ijc fills 0K/s resets 504/s, el1 pc 47a64488
+  cpus: [0] on el1 pc 47a64488 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+  cache drops/s: full 87, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 330, filter full 0, big user range 0)
+  block hash: 27427 buckets used, 168 stale blocks, max chain 2, mean walk 1.0
     worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
     worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
   code words: inline 35% out of line 54% literals 11%
   new code pages 37/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 16233, filters full 0, no mapping 0, no block yet 0; walked 0K/s
-  big user-range TLBIs/s: 326 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
+  light lookups failed/s: odd 16403, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  big user-range TLBIs/s: 330 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
   TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
   remote drop races/s: walking 0, filling 0, during 0
   inline words per insn 5.18: copy 44%x1.1 pcrel 4%x1.0 branch 18%x5.4 branch-reg 2%x11.7 literal 1%x10.0 memory 31%x10.9
   user light fills: shared region 0K/s, elsewhere 0K/s
-  code-page protects/s: none 111, one entry 37, whole-TLB scans 0
+  code-page protects/s: none 112, one entry 37, whole-TLB scans 0
   fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
-  WFE waits in place 0/s; exits chained as placed 245/s; SVC/ERET resumed in place 0/s
+  WFE waits in place 0/s; exits chained as placed 248/s; SVC/ERET resumed in place 0/s
   exit requests/s: TLBI posts 0, wakes 18 (of them device work 0), kick all 63, own 0
-  light refills 4K/s, light branch-cache fills 0K/s, chained to other pages 397/s
+  light refills 4K/s, light branch-cache fills 0K/s, chained to other pages 401/s
   process switches: 0/s saved, 0/s restored (0 entries each)
   tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 2 el1 conflict 0
   slow mem causes K/s: mmio 2 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
@@ -126,20 +136,30 @@ stats     9s: blocks 0.02M/s, translated 2148/s (again: va 2% va+pa 0%; 0% of ti
   light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
   misses at: RET 0K/s, BR/BLR 15K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 1K/s
   entries 0.02M/s: chain fill 12%, kick 0%, exception/sysreg 0%, interrupt 0%, cached target 0%, cache miss 87%
-   S3_3_C14_C0_2: 16373305 reads 0 writes/sys per s
-   S1_0_C8_C7_3: 0 reads 821 writes/sys per s
-   S1_0_C7_C8_0: 0 reads 172 writes/sys per s
-   S3_0_C7_C4_0: 172 reads 0 writes/sys per s
-   S3_0_C2_C0_2: 14 reads 86 writes/sys per s
-   S3_0_C10_C2_0: 0 reads 86 writes/sys per s
-   S1_0_C8_C7_0: 0 reads 86 writes/sys per s
-   S3_0_C1_C0_0: 0 reads 86 writes/sys per s
-   S3_0_C2_C0_0: 0 reads 86 writes/sys per s
-   S3_0_C2_C0_1: 0 reads 86 writes/sys per s
+   S3_3_C14_C0_2: 15991345 reads 0 writes/sys per s
+   S1_0_C8_C7_3: 0 reads 829 writes/sys per s
+   S1_0_C7_C8_0: 0 reads 173 writes/sys per s
+   S3_0_C7_C4_0: 173 reads 0 writes/sys per s
+   S3_0_C2_C0_2: 14 reads 87 writes/sys per s
+   S3_0_C10_C2_0: 0 reads 87 writes/sys per s
+   S1_0_C8_C7_0: 0 reads 87 writes/sys per s
+   S3_0_C1_C0_0: 0 reads 87 writes/sys per s
+   S3_0_C2_C0_0: 0 reads 87 writes/sys per s
+   S3_0_C2_C0_1: 0 reads 87 writes/sys per s
    S1_3_C7_C4_1: 0 reads 33 writes/sys per s
    S3_3_C14_C3_2: 9 reads 9 writes/sys per s
    S3_0_C12_C12_0: 9 reads 0 writes/sys per s
    S3_0_C12_C12_1: 0 reads 9 writes/sys per s
+   mrs pc 13c4403b0 lr 13c3f9cf4: 15938376/s
+   mrs pc 13c4403b0 lr 13c3f8eb8: 47474/s
+   mrs pc 13c4403b0 lr 13c3f8eac: 5311/s
+   mrs pc 13fc79bd8 lr 13fc76b7c: 172/s
+   mrs pc 13c45bd54 lr 13c4aac48: 87/s
+   mrs pc 13c45bd54 lr 13c4aad94: 87/s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 9/s
+   mrs pc 13fdda38c lr 13fdd9288: 9/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 9/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 9/s
 BdsDxe: failed to load Boot0002 "UEFI Henge Virtual CD-ROM HENGE0001 2" from PciRoot(0x0)/Pci(0x3,0x0)/USB(0x3,0x0): Not Found
 BdsDxe: failed to load Boot0003 "UEFI QEMU NVMe Ctrl WIN11IOS01 1" from PciRoot(0x0)/Pci(0x2,0x0)/NVMe(0x1,00-00-00-00-00-00-00-00): Not Found
 BdsDxe: loading Boot0004 "EFI Internal Shell" from Fv(64074AFE-340A-4BE6-94BA-91B5B4D0F71E)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
@@ -164,11 +184,11 @@ winvm-io[ 10s]: cd1 READ cmds=165 (+0) bytes=1536000 (+0) last_lba=231648 nblk=1
 winvm-io[ 10s]: cd2 READ cmds=42 (+10) bytes=86016 (+20480) last_lba=0 nblk=1
 winvm-io[ 10s]: nvme0 rd=13312 (+5120) wr=0 (+0)
 winvm-diag: screenshot D:/a/_temp/diag/diag-06.png (wall=10s slot=6) saved
-[15;01HPress [1m[37m[40mESC[0m[37m[40m in 4 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.winvm-diag[ 11s]: wall=11s frames=11 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fe0102c el1
+[15;01HPress [1m[37m[40mESC[0m[37m[40m in 4 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.winvm-diag[ 11s]: wall=11s frames=11 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fdd9278 el1
 winvm-cpu[ 11s]: c0=13fe0102c/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 11s]: cd1 READ cmds=165 (+0) bytes=1536000 (+0) last_lba=231648 nblk=16
 winvm-io[ 11s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-[15;01HPress [1m[37m[40mESC[0m[37m[40m in 3 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.winvm-diag[ 12s]: wall=12s frames=12 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fda95b0 el1
+[15;01HPress [1m[37m[40mESC[0m[37m[40m in 3 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.winvm-diag[ 12s]: wall=12s frames=12 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fe0102c el1
 winvm-cpu[ 12s]: c0=13fe0102c/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 12s]: cd1 READ cmds=165 (+0) bytes=1536000 (+0) last_lba=231648 nblk=16
 winvm-io[ 12s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
@@ -176,25 +196,25 @@ winvm-io[ 12s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
 winvm-cpu[ 13s]: c0=13fe0102c/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 13s]: cd1 READ cmds=165 (+0) bytes=1536000 (+0) last_lba=231648 nblk=16
 winvm-io[ 13s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-[15;01HPress [1m[37m[40mESC[0m[37m[40m in 1 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.stats    13s: blocks 0.02M/s, translated 519/s (again: va 6% va+pa 4%; 0% of time, 4.2 insns, 29.1x), slow mem 2K/s, mrs 17434K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 0/s (0% idle), flushes 0/s (smc 13 ic 0 full 0), blocks held 29730 (9 MB, 0 full flushes), chained 647/s ijc fills 0K/s resets 27/s, el1 pc 13fd8e81c
+[15;01HPress [1m[37m[40mESC[0m[37m[40m in 1 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.stats    13s: blocks 0.02M/s, translated 516/s (again: va 6% va+pa 4%; 0% of time, 4.2 insns, 29.1x), slow mem 2K/s, mrs 17909K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 0/s (0% idle), flushes 0/s (smc 13 ic 0 full 0), blocks held 29729 (9 MB, 0 full flushes), chained 644/s ijc fills 0K/s resets 27/s, el1 pc 13fd8e81c
   cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
   cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 13 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29442 buckets used, 2801 stale blocks, max chain 2, mean walk 1.0
+  block hash: 29441 buckets used, 2801 stale blocks, max chain 2, mean walk 1.0
     worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
     worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
   code words: inline 35% out of line 55% literals 11%
   new code pages 7/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 15081, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  light lookups failed/s: odd 15010, filters full 0, no mapping 0, no block yet 0; walked 0K/s
   big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
   TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
   remote drop races/s: walking 0, filling 0, during 0
   inline words per insn 5.30: copy 42%x1.1 pcrel 7%x1.0 branch 20%x6.7 branch-reg 3%x15.3 memory 27%x10.8
   user light fills: shared region 0K/s, elsewhere 0K/s
-  code-page protects/s: none 21, one entry 7, whole-TLB scans 0
+  code-page protects/s: none 20, one entry 7, whole-TLB scans 0
   fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
   WFE waits in place 0/s; exits chained as placed 61/s; SVC/ERET resumed in place 0/s
-  exit requests/s: TLBI posts 40, wakes 127 (of them device work 0), kick all 77, own 0
-  light refills 2K/s, light branch-cache fills 0K/s, chained to other pages 164/s
+  exit requests/s: TLBI posts 40, wakes 126 (of them device work 0), kick all 76, own 0
+  light refills 2K/s, light branch-cache fills 0K/s, chained to other pages 163/s
   process switches: 0/s saved, 0/s restored (0 entries each)
   tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 2 el1 conflict 0
   slow mem causes K/s: mmio 2 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
@@ -203,7 +223,7 @@ winvm-io[ 13s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
   light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
   misses at: RET 0K/s, BR/BLR 15K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
   entries 0.02M/s: chain fill 4%, kick 1%, exception/sysreg 0%, interrupt 0%, cached target 0%, cache miss 95%
-   S3_3_C14_C0_2: 17434032 reads 0 writes/sys per s
+   S3_3_C14_C0_2: 17908966 reads 0 writes/sys per s
    S3_3_C14_C3_2: 63 reads 63 writes/sys per s
    S1_0_C8_C7_3: 0 reads 102 writes/sys per s
    S1_3_C7_C4_1: 0 reads 81 writes/sys per s
@@ -213,36 +233,46 @@ winvm-io[ 13s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
    S3_0_C2_C0_2: 2 reads 0 writes/sys per s
    S3_3_C14_C0_0: 1 reads 0 writes/sys per s
    S3_3_C0_C0_1: 0 reads 0 writes/sys per s
+   mrs pc 13fe010ec lr 13fe01044: 17908884/s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+   mrs pc 13fc79bd8 lr 13fc76b7c: 17/s
+   mrs pc 13fe010e4 lr 13fe01014: 1/s
+   mrs pc 13fe010ec lr 13fe0101c: 1/s
+   mrs pc 13fd90640 lr 13fd8e6b0: 1/s
+   mrs pc 13fd90640 lr 13fd8ee5c: 1/s
 winvm-diag[ 14s]: wall=14s frames=14 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fe0102c el1
 winvm-cpu[ 14s]: c0=13fe0102c/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 14s]: cd1 READ cmds=165 (+0) bytes=1536000 (+0) last_lba=231648 nblk=16
 winvm-io[ 14s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
 
-[16;01H[1m[33m[40mShell> [0m[37m[40mwinvm-diag[ 15s]: wall=15s frames=15 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+[16;01H[1m[33m[40mShell> [0m[37m[40mwinvm-diag[ 15s]: wall=15s frames=15 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6977c el1
 winvm-cpu[ 15s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 15s]: cd1 READ cmds=184 (+19) bytes=1574912 (+38912) last_lba=307 nblk=1
 winvm-io[ 15s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 16s]: wall=16s frames=16 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e834 el1
+winvm-diag[ 16s]: wall=16s frames=16 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fc668f8 el1
 winvm-cpu[ 16s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 16s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 16s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 17s]: wall=17s frames=17 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6b724 el1
+winvm-diag[ 17s]: wall=17s frames=17 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
 winvm-cpu[ 17s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 17s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 17s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
 winvm-diag[ 18s]: wall=18s frames=18 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 18s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-cpu[ 18s]: c0=13fd8e81c/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 18s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 18s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    18s: blocks 0.01M/s, translated 103/s (again: va 3% va+pa 1%; 0% of time, 4.2 insns, 0.0x), slow mem 1K/s, mrs 3166K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 103/s (81% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 121/s ijc fills 0K/s resets 0/s, el1 pc 13fc9ff30
-  cpus: [0] on el1 pc 13fc9ff30 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+stats    18s: blocks 0.01M/s, translated 102/s (again: va 3% va+pa 1%; 0% of time, 4.2 insns, 0.0x), slow mem 1K/s, mrs 3152K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 103/s (82% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 121/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e81c
+  cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
   cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
     worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
     worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
   code words: inline 35% out of line 55% literals 10%
   new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 12245, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  light lookups failed/s: odd 12208, filters full 0, no mapping 0, no block yet 0; walked 0K/s
   big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
   TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
   remote drop races/s: walking 0, filling 0, during 0
@@ -260,17 +290,23 @@ stats    18s: blocks 0.01M/s, translated 103/s (again: va 3% va+pa 1%; 0% of tim
   ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
   light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
   misses at: RET 0K/s, BR/BLR 12K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
-  entries 0.01M/s: chain fill 1%, kick 1%, exception/sysreg 0%, interrupt 1%, cached target 0%, cache miss 97%
-   S3_3_C14_C0_2: 3166072 reads 0 writes/sys per s
+  entries 0.01M/s: chain fill 1%, kick 1%, exception/sysreg 0%, interrupt 0%, cached target 0%, cache miss 97%
+   S3_3_C14_C0_2: 3152084 reads 0 writes/sys per s
    S3_3_C14_C3_2: 63 reads 63 writes/sys per s
    S3_0_C12_C12_0: 63 reads 0 writes/sys per s
    S3_0_C12_C12_1: 0 reads 63 writes/sys per s
    S3_3_C14_C3_1: 63 reads 0 writes/sys per s
+   mrs pc 13fe010ec lr 13fe01044: 3151992/s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+   mrs pc 13fc79bd8 lr 13fc76b7c: 29/s
 winvm-diag[ 19s]: wall=19s frames=19 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
 winvm-cpu[ 19s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 19s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 19s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 20s]: wall=20s frames=20 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fda95b0 el1
+winvm-diag[ 20s]: wall=20s frames=20 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
 winvm-cpu[ 20s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 20s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 20s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
@@ -278,86 +314,27 @@ winvm-diag[ 21s]: wall=21s frames=21 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0
 winvm-cpu[ 21s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 21s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 21s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 22s]: wall=22s frames=22 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd52710 el1
+winvm-diag[ 22s]: wall=22s frames=22 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8a404 el1
 winvm-cpu[ 22s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 22s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 22s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 23s]: wall=23s frames=23 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
+winvm-diag[ 23s]: wall=23s frames=23 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
 winvm-cpu[ 23s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 23s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 23s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 24s]: wall=24s frames=24 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e834 el1
+winvm-diag[ 24s]: wall=24s frames=24 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
 winvm-cpu[ 24s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 24s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 24s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 25s]: wall=25s frames=25 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6b724 el1
-winvm-cpu[ 25s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 25s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 25s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    25s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 64/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e81c
-  cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+stats    25s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (100% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 47a6b220
+  cpus: [0] on el1 pc 47a6b220 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
   cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
     worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
     worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
   code words: inline 0% out of line 0% literals 0%
   new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 9621, filters full 0, no mapping 0, no block yet 0; walked 0K/s
-  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
-  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
-  remote drop races/s: walking 0, filling 0, during 0
-  user light fills: shared region 0K/s, elsewhere 0K/s
-  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
-  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
-  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
-  exit requests/s: TLBI posts 0, wakes 128 (of them device work 0), kick all 63, own 0
-  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
-  process switches: 0/s saved, 0/s restored (0 entries each)
-  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
-  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
-  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
-  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  misses at: RET 0K/s, BR/BLR 10K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
-  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
-   S3_3_C14_C3_2: 64 reads 64 writes/sys per s
-   S3_0_C12_C12_0: 64 reads 0 writes/sys per s
-   S3_0_C12_C12_1: 0 reads 64 writes/sys per s
-   S3_3_C14_C0_2: 64 reads 0 writes/sys per s
-   S3_3_C14_C3_1: 64 reads 0 writes/sys per s
-winvm-diag[ 26s]: wall=26s frames=26 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e834 el1
-winvm-cpu[ 26s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 26s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 26s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 27s]: wall=27s frames=27 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 27s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 27s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 27s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 28s]: wall=28s frames=28 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 28s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 28s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 28s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 29s]: wall=29s frames=29 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 29s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 29s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 29s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 30s]: wall=30s frames=30 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 30s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 30s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 30s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 31s]: wall=31s frames=31 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e834 el1
-winvm-cpu[ 31s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 31s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 31s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    32s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e81c
-  cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
-  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
-    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
-    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
-  code words: inline 0% out of line 0% literals 0%
-  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 9503, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  light lookups failed/s: odd 9544, filters full 0, no mapping 0, no block yet 0; walked 0K/s
   big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
   TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
   remote drop races/s: walking 0, filling 0, during 0
@@ -380,43 +357,47 @@ stats    32s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time,
    S3_0_C12_C12_1: 0 reads 63 writes/sys per s
    S3_3_C14_C0_2: 63 reads 0 writes/sys per s
    S3_3_C14_C3_1: 63 reads 0 writes/sys per s
-winvm-diag[ 32s]: wall=32s frames=32 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fdd9278 el1
-winvm-cpu[ 32s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 32s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 32s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 33s]: wall=33s frames=33 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 33s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 33s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 33s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 34s]: wall=34s frames=34 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 34s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 34s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 34s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 35s]: wall=35s frames=35 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fde6778 el1
-winvm-cpu[ 35s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 35s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 35s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 36s]: wall=36s frames=36 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6995c el1
-winvm-cpu[ 36s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 36s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 36s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 37s]: wall=37s frames=37 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fc6ec50 el1
-winvm-cpu[ 37s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 37s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 37s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 38s]: wall=38s frames=38 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 38s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 38s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 38s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    38s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e81c
-  cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+winvm-diag[ 25s]: wall=25s frames=25 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 25s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 25s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 25s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 26s]: wall=26s frames=26 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 26s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 26s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 26s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 27s]: wall=27s frames=27 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
+winvm-cpu[ 27s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 27s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 27s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 28s]: wall=28s frames=28 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fda95b0 el1
+winvm-cpu[ 28s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 28s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 28s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 29s]: wall=29s frames=29 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
+winvm-cpu[ 29s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 29s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 29s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 30s]: wall=30s frames=30 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 30s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 30s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 30s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 31s]: wall=31s frames=31 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6b220 el1
+winvm-cpu[ 31s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 31s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 31s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+stats    32s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 125/s (100% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd52710
+  cpus: [0] on el1 pc 13fd52710 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
   cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
     worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
     worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
   code words: inline 0% out of line 0% literals 0%
   new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 9562, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  light lookups failed/s: odd 9482, filters full 0, no mapping 0, no block yet 0; walked 0K/s
   big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
   TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
   remote drop races/s: walking 0, filling 0, during 0
@@ -424,7 +405,7 @@ stats    38s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time,
   code-page protects/s: none 0, one entry 0, whole-TLB scans 0
   fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
   WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
-  exit requests/s: TLBI posts 0, wakes 127 (of them device work 0), kick all 63, own 0
+  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
   light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
   process switches: 0/s saved, 0/s restored (0 entries each)
   tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
@@ -432,18 +413,85 @@ stats    38s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time,
   slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
   ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
   light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  misses at: RET 0K/s, BR/BLR 10K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
+  misses at: RET 0K/s, BR/BLR 9K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
   entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
    S3_3_C14_C3_2: 63 reads 63 writes/sys per s
    S3_0_C12_C12_0: 63 reads 0 writes/sys per s
    S3_0_C12_C12_1: 0 reads 63 writes/sys per s
    S3_3_C14_C0_2: 63 reads 0 writes/sys per s
    S3_3_C14_C3_1: 63 reads 0 writes/sys per s
-winvm-diag[ 39s]: wall=39s frames=39 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e834 el1
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+winvm-diag[ 32s]: wall=32s frames=32 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
+winvm-cpu[ 32s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 32s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 32s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 33s]: wall=33s frames=33 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6b220 el1
+winvm-cpu[ 33s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 33s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 33s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 34s]: wall=34s frames=34 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 34s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 34s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 34s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 35s]: wall=35s frames=35 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 35s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 35s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 35s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 36s]: wall=36s frames=36 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd52710 el1
+winvm-cpu[ 36s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 36s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 36s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 37s]: wall=37s frames=37 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 37s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 37s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 37s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 38s]: wall=38s frames=38 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fdd9244 el1
+winvm-cpu[ 38s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 38s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 38s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+stats    38s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (100% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e81c
+  cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
+    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
+  code words: inline 0% out of line 0% literals 0%
+  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
+  light lookups failed/s: odd 9495, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
+  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
+  remote drop races/s: walking 0, filling 0, during 0
+  user light fills: shared region 0K/s, elsewhere 0K/s
+  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
+  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
+  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
+  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
+  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
+  process switches: 0/s saved, 0/s restored (0 entries each)
+  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
+  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
+  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
+  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  misses at: RET 0K/s, BR/BLR 9K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
+  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
+   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
+   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
+   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
+   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
+   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+winvm-diag[ 39s]: wall=39s frames=39 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
 winvm-cpu[ 39s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 39s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 39s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 40s]: wall=40s frames=40 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fda95b0 el1
+winvm-diag[ 40s]: wall=40s frames=40 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
 winvm-cpu[ 40s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 40s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 40s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
@@ -452,255 +500,22 @@ winvm-diag[ 41s]: wall=41s frames=41 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0
 winvm-cpu[ 41s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 41s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 41s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 42s]: wall=42s frames=42 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd52710 el1
+winvm-diag[ 42s]: wall=42s frames=42 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
 winvm-cpu[ 42s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 42s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 42s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 43s]: wall=43s frames=43 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
+winvm-diag[ 43s]: wall=43s frames=43 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
 winvm-cpu[ 43s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 43s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 43s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 44s]: wall=44s frames=44 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-diag[ 44s]: wall=44s frames=44 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
 winvm-cpu[ 44s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 44s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 44s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 45s]: wall=45s frames=45 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 45s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 45s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 45s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    45s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 64/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e834
+stats    45s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (100% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e834
   cpus: [0] on el1 pc 13fd8e834 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
   cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
-    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
-    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
-  code words: inline 0% out of line 0% literals 0%
-  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 9569, filters full 0, no mapping 0, no block yet 0; walked 0K/s
-  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
-  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
-  remote drop races/s: walking 0, filling 0, during 0
-  user light fills: shared region 0K/s, elsewhere 0K/s
-  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
-  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
-  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
-  exit requests/s: TLBI posts 0, wakes 127 (of them device work 0), kick all 63, own 0
-  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
-  process switches: 0/s saved, 0/s restored (0 entries each)
-  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
-  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
-  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
-  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  misses at: RET 0K/s, BR/BLR 10K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
-  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
-   S3_3_C14_C3_2: 64 reads 64 writes/sys per s
-   S3_0_C12_C12_0: 64 reads 0 writes/sys per s
-   S3_0_C12_C12_1: 0 reads 64 writes/sys per s
-   S3_3_C14_C0_2: 64 reads 0 writes/sys per s
-   S3_3_C14_C3_1: 64 reads 0 writes/sys per s
-winvm-diag[ 46s]: wall=46s frames=46 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 46s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 46s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 46s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 47s]: wall=47s frames=47 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6b0a4 el1
-winvm-cpu[ 47s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 47s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 47s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 48s]: wall=48s frames=48 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fdd9278 el1
-winvm-cpu[ 48s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 48s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 48s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 49s]: wall=49s frames=49 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 49s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 49s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 49s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 50s]: wall=50s frames=50 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 50s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 50s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 50s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 51s]: wall=51s frames=51 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 51s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 51s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 51s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    52s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e81c
-  cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
-  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
-    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
-    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
-  code words: inline 0% out of line 0% literals 0%
-  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 9542, filters full 0, no mapping 0, no block yet 0; walked 0K/s
-  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
-  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
-  remote drop races/s: walking 0, filling 0, during 0
-  user light fills: shared region 0K/s, elsewhere 0K/s
-  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
-  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
-  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
-  exit requests/s: TLBI posts 0, wakes 127 (of them device work 0), kick all 63, own 0
-  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
-  process switches: 0/s saved, 0/s restored (0 entries each)
-  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
-  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
-  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
-  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  misses at: RET 0K/s, BR/BLR 10K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
-  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
-   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
-   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
-   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
-   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
-   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
-winvm-diag[ 52s]: wall=52s frames=52 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 52s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 52s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 52s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 53s]: wall=54s frames=53 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fde6778 el1
-winvm-cpu[ 53s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 53s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 53s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 54s]: wall=55s frames=54 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 54s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 54s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 54s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 55s]: wall=56s frames=55 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6b724 el1
-winvm-cpu[ 55s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 55s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 55s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 56s]: wall=57s frames=56 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fdda388 el1
-winvm-cpu[ 56s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 56s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 56s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 57s]: wall=58s frames=57 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fc75b20 el1
-winvm-cpu[ 57s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 57s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 57s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 58s]: wall=59s frames=58 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 58s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 58s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 58s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    58s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 125/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e81c
-  cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
-  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
-    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
-    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
-  code words: inline 0% out of line 0% literals 0%
-  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 9496, filters full 0, no mapping 0, no block yet 0; walked 0K/s
-  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
-  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
-  remote drop races/s: walking 0, filling 0, during 0
-  user light fills: shared region 0K/s, elsewhere 0K/s
-  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
-  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
-  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
-  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
-  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
-  process switches: 0/s saved, 0/s restored (0 entries each)
-  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
-  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
-  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
-  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  misses at: RET 0K/s, BR/BLR 9K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
-  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
-   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
-   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
-   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
-   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
-   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
-winvm-diag[ 59s]: wall=60s frames=59 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
-winvm-cpu[ 59s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 59s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 59s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 60s]: wall=61s frames=60 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 60s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 60s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 60s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 61s]: wall=62s frames=61 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 61s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 61s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 61s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 62s]: wall=63s frames=62 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6b724 el1
-winvm-cpu[ 62s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 62s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 62s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 63s]: wall=64s frames=63 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fda95b0 el1
-winvm-cpu[ 63s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 63s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 63s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 64s]: wall=65s frames=64 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
-winvm-cpu[ 64s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 64s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 64s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 65s]: wall=66s frames=65 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 65s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 65s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 65s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    65s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e81c
-  cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
-  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
-    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
-    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
-  code words: inline 0% out of line 0% literals 0%
-  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 9485, filters full 0, no mapping 0, no block yet 0; walked 0K/s
-  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
-  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
-  remote drop races/s: walking 0, filling 0, during 0
-  user light fills: shared region 0K/s, elsewhere 0K/s
-  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
-  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
-  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
-  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
-  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
-  process switches: 0/s saved, 0/s restored (0 entries each)
-  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
-  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
-  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
-  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  misses at: RET 0K/s, BR/BLR 9K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
-  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
-   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
-   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
-   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
-   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
-   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
-winvm-diag[ 66s]: wall=67s frames=66 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fdd9278 el1
-winvm-cpu[ 66s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 66s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 66s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 67s]: wall=68s frames=67 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd52710 el1
-winvm-cpu[ 67s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 67s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 67s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 68s]: wall=69s frames=68 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 68s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 68s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 68s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 69s]: wall=70s frames=69 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 69s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 69s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 69s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 70s]: wall=71s frames=70 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 70s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 70s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 70s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag: STALL picture unchanged for 60s: frames=70: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-diag[ 71s]: wall=72s frames=71 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e834 el1
-winvm-cpu[ 71s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 71s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 71s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    72s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fc9ff30
-  cpus: [0] on el1 pc 13fc9ff30 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
-  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
     worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
     worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
   code words: inline 0% out of line 0% literals 0%
@@ -713,65 +528,6 @@ stats    72s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time,
   code-page protects/s: none 0, one entry 0, whole-TLB scans 0
   fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
   WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
-  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
-  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
-  process switches: 0/s saved, 0/s restored (0 entries each)
-  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
-  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
-  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
-  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  misses at: RET 0K/s, BR/BLR 10K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
-  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
-   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
-   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
-   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
-   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
-   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
-winvm-diag[ 72s]: wall=73s frames=72 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 72s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 72s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 72s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 73s]: wall=74s frames=73 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 73s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 73s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 73s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 74s]: wall=75s frames=74 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6977c el1
-winvm-cpu[ 74s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 74s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 74s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 75s]: wall=76s frames=75 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 75s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 75s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 75s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 76s]: wall=77s frames=76 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 76s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 76s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 76s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 77s]: wall=78s frames=77 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6977c el1
-winvm-cpu[ 77s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 77s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 77s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 78s]: wall=79s frames=78 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 78s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 78s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 78s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    78s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e834
-  cpus: [0] on el1 pc 13fd8e834 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
-  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
-    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
-    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
-  code words: inline 0% out of line 0% literals 0%
-  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 9541, filters full 0, no mapping 0, no block yet 0; walked 0K/s
-  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
-  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
-  remote drop races/s: walking 0, filling 0, during 0
-  user light fills: shared region 0K/s, elsewhere 0K/s
-  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
-  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
-  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
   exit requests/s: TLBI posts 0, wakes 127 (of them device work 0), kick all 63, own 0
   light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
   process switches: 0/s saved, 0/s restored (0 entries each)
@@ -787,157 +543,47 @@ stats    78s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time,
    S3_0_C12_C12_1: 0 reads 63 writes/sys per s
    S3_3_C14_C0_2: 63 reads 0 writes/sys per s
    S3_3_C14_C3_1: 63 reads 0 writes/sys per s
-winvm-diag[ 79s]: wall=80s frames=79 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 79s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 79s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 79s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 80s]: wall=81s frames=80 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e834 el1
-winvm-cpu[ 80s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 80s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 80s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 81s]: wall=82s frames=81 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd52710 el1
-winvm-cpu[ 81s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 81s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 81s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 82s]: wall=83s frames=82 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
-winvm-cpu[ 82s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 82s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 82s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 83s]: wall=84s frames=83 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 83s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 83s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 83s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 84s]: wall=85s frames=84 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e834 el1
-winvm-cpu[ 84s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 84s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 84s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    85s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 47a6b220
-  cpus: [0] on el1 pc 47a6b220 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+winvm-diag[ 45s]: wall=45s frames=45 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fda95b0 el1
+winvm-cpu[ 45s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 45s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 45s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 46s]: wall=46s frames=46 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
+winvm-cpu[ 46s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 46s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 46s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 47s]: wall=47s frames=47 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 47s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 47s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 47s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 48s]: wall=48s frames=48 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 48s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 48s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 48s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 49s]: wall=50s frames=49 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 49s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 49s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 49s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 50s]: wall=51s frames=50 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 50s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 50s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 50s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 51s]: wall=52s frames=51 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 51s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 51s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 51s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+stats    52s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 64/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e834
+  cpus: [0] on el1 pc 13fd8e834 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
   cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-winvm-diag[ 85s]: wall=86s frames=85 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6b220 el1
-winvm-cpu[ 85s]: c0=47a6b220/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 85s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 85s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
     worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
     worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
   code words: inline 0% out of line 0% literals 0%
   new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 9531, filters full 0, no mapping 0, no block yet 0; walked 0K/s
-  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
-  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
-  remote drop races/s: walking 0, filling 0, during 0
-  user light fills: shared region 0K/s, elsewhere 0K/s
-  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
-  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
-  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
-  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
-  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
-  process switches: 0/s saved, 0/s restored (0 entries each)
-  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
-  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
-  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
-  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  misses at: RET 0K/s, BR/BLR 10K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
-  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
-   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
-   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
-   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
-   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
-   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
-winvm-diag[ 86s]: wall=87s frames=86 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 86s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 86s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 86s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 87s]: wall=88s frames=87 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 87s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 87s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 87s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 88s]: wall=89s frames=88 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
-winvm-cpu[ 88s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 88s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 88s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 89s]: wall=90s frames=89 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fdd9244 el1
-winvm-cpu[ 89s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 89s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 89s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 90s]: wall=91s frames=90 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6977c el1
-winvm-cpu[ 90s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 90s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 90s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 91s]: wall=92s frames=91 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6b724 el1
-winvm-cpu[ 91s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 91s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 91s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    92s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd145c0
-  cpus: [0] on el1 pc 13fd145c0 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
-  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
-    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
-    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
-  code words: inline 0% out of line 0% literals 0%
-  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 9502, filters full 0, no mapping 0, no block yet 0; walked 0K/s
-  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
-  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
-  remote drop races/s: walking 0, filling 0, during 0
-  user light fills: shared region 0K/s, elsewhere 0K/s
-  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
-  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
-  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
-  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
-  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
-  process switches: 0/s saved, 0/s restored (0 entries each)
-  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
-  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
-  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
-  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
-  misses at: RET 0K/s, BR/BLR 9K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
-  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
-   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
-   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
-   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
-   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
-   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
-winvm-diag[ 92s]: wall=93s frames=92 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
-winvm-cpu[ 92s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 92s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 92s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 93s]: wall=94s frames=93 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 93s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 93s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 93s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 94s]: wall=95s frames=94 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
-winvm-cpu[ 94s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 94s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 94s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 95s]: wall=96s frames=95 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
-winvm-cpu[ 95s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 95s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 95s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 96s]: wall=97s frames=96 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6977c el1
-winvm-cpu[ 96s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 96s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 96s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 97s]: wall=98s frames=97 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fda95b0 el1
-winvm-cpu[ 97s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 97s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 97s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-winvm-diag[ 98s]: wall=99s frames=98 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
-winvm-cpu[ 98s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
-winvm-io[ 98s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
-winvm-io[ 98s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
-stats    98s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 64/s, tlb flush 0/s, fetch walks 0K/s, wfi 126/s (99% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30263 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e81c
-  cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
-  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
-  block hash: 29967 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
-    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
-    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
-  code words: inline 0% out of line 0% literals 0%
-  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
-  light lookups failed/s: odd 9561, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  light lookups failed/s: odd 9553, filters full 0, no mapping 0, no block yet 0; walked 0K/s
   big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
   TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
   remote drop races/s: walking 0, filling 0, during 0
@@ -960,7 +606,445 @@ stats    98s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time,
    S3_0_C12_C12_1: 0 reads 64 writes/sys per s
    S3_3_C14_C0_2: 64 reads 0 writes/sys per s
    S3_3_C14_C3_1: 64 reads 0 writes/sys per s
-winvm-diag[ 99s]: wall=100s frames=99 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
+   mrs pc 13fdda38c lr 13fdd9288: 64/s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 64/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 64/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 64/s
+winvm-diag[ 52s]: wall=53s frames=52 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 52s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 52s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 52s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 53s]: wall=54s frames=53 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 53s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 53s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 53s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 54s]: wall=55s frames=54 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 54s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 54s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 54s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 55s]: wall=56s frames=55 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 55s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 55s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 55s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 56s]: wall=57s frames=56 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 56s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 56s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 56s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 57s]: wall=58s frames=57 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 57s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 57s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 57s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 58s]: wall=59s frames=58 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fda95b0 el1
+winvm-cpu[ 58s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 58s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 58s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+stats    58s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 125/s (100% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 47a6977c
+  cpus: [0] on el1 pc 47a6977c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
+    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
+  code words: inline 0% out of line 0% literals 0%
+  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
+  light lookups failed/s: odd 9506, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
+  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
+  remote drop races/s: walking 0, filling 0, during 0
+  user light fills: shared region 0K/s, elsewhere 0K/s
+  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
+  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
+  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
+  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
+  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
+  process switches: 0/s saved, 0/s restored (0 entries each)
+  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
+  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
+  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
+  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  misses at: RET 0K/s, BR/BLR 10K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
+  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
+   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
+   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
+   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
+   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
+   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+winvm-diag[ 59s]: wall=60s frames=59 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 59s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 59s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 59s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 60s]: wall=61s frames=60 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd52710 el1
+winvm-cpu[ 60s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 60s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 60s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 61s]: wall=62s frames=61 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 61s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 61s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 61s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 62s]: wall=63s frames=62 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 62s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 62s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 62s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 63s]: wall=64s frames=63 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6b724 el1
+winvm-cpu[ 63s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 63s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 63s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 64s]: wall=65s frames=64 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 64s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 64s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 64s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+stats    65s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 125/s (100% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e67c
+  cpus: [0] on el1 pc 13fd8e67c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
+    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
+  code words: inline 0% out of line 0% literals 0%
+  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
+  light lookups failed/s: odd 9500, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
+  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
+  remote drop races/s: walking 0, filling 0, during 0
+  user light fills: shared region 0K/s, elsewhere 0K/s
+  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
+  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
+  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
+  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
+  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
+  process switches: 0/s saved, 0/s restored (0 entries each)
+  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
+  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
+  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
+  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  misses at: RET 0K/s, BR/BLR 9K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
+  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
+   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
+   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
+   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
+   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
+   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+winvm-diag[ 65s]: wall=66s frames=65 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 65s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 65s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 65s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 66s]: wall=67s frames=66 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 66s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 66s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 66s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 67s]: wall=68s frames=67 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 67s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 67s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 67s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 68s]: wall=69s frames=68 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 68s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 68s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 68s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 69s]: wall=70s frames=69 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fdd9278 el1
+winvm-cpu[ 69s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 69s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 69s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 70s]: wall=71s frames=70 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 70s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 70s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 70s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag: STALL picture unchanged for 60s: frames=70: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-diag[ 71s]: wall=72s frames=71 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 71s]: c0=47a6b724/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 71s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 71s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+stats    72s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 125/s (100% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e81c
+  cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
+    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
+  code words: inline 0% out of line 0% literals 0%
+  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
+  light lookups failed/s: odd 9490, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
+  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
+  remote drop races/s: walking 0, filling 0, during 0
+  user light fills: shared region 0K/s, elsewhere 0K/s
+  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
+  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
+  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
+  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
+  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
+  process switches: 0/s saved, 0/s restored (0 entries each)
+  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
+  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
+  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
+  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  misses at: RET 0K/s, BR/BLR 9K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
+  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
+   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
+   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
+   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
+   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
+   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+winvm-diag[ 72s]: wall=73s frames=72 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 72s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 72s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 72s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 73s]: wall=74s frames=73 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 73s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 73s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 73s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 74s]: wall=75s frames=74 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 74s]: c0=13fde6778/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 74s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 74s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 75s]: wall=76s frames=75 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 75s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 75s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 75s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 76s]: wall=77s frames=76 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6b724 el1
+winvm-cpu[ 76s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 76s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 76s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 77s]: wall=78s frames=77 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 77s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 77s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 77s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 78s]: wall=79s frames=78 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 78s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 78s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 78s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+stats    79s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 125/s (100% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e834
+  cpus: [0] on el1 pc 13fd8e834 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
+    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
+  code words: inline 0% out of line 0% literals 0%
+  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
+  light lookups failed/s: odd 9474, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
+  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
+  remote drop races/s: walking 0, filling 0, during 0
+  user light fills: shared region 0K/s, elsewhere 0K/s
+  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
+  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
+  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
+  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
+  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
+  process switches: 0/s saved, 0/s restored (0 entries each)
+  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
+  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
+  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
+  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  misses at: RET 0K/s, BR/BLR 9K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
+  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
+   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
+   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
+   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
+   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
+   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+winvm-diag[ 79s]: wall=80s frames=79 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 79s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 79s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 79s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 80s]: wall=81s frames=80 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 80s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 80s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 80s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 81s]: wall=82s frames=81 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
+winvm-cpu[ 81s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 81s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 81s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 82s]: wall=83s frames=82 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 82s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 82s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 82s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 83s]: wall=84s frames=83 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd8e81c el1
+winvm-cpu[ 83s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 83s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 83s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 84s]: wall=85s frames=84 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fda95b0 el1
+winvm-cpu[ 84s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 84s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 84s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+stats    85s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 125/s (100% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd8e81c
+  cpus: [0] on el1 pc 13fd8e81c [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
+    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
+  code words: inline 0% out of line 0% literals 0%
+  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
+  light lookups failed/s: odd 9477, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
+  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
+  remote drop races/s: walking 0, filling 0, during 0
+  user light fills: shared region 0K/s, elsewhere 0K/s
+  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
+  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
+  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
+  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
+  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
+  process switches: 0/s saved, 0/s restored (0 entries each)
+  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
+  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
+  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
+  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  misses at: RET 0K/s, BR/BLR 9K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
+  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
+   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
+   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
+   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
+   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
+   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+winvm-diag[ 85s]: wall=86s frames=85 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fdda388 el1
+winvm-cpu[ 85s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 85s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 85s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 86s]: wall=87s frames=86 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 86s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 86s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 86s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 87s]: wall=88s frames=87 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fc9ff30 el1
+winvm-cpu[ 87s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 87s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 87s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 88s]: wall=89s frames=88 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 88s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 88s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 88s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 89s]: wall=90s frames=89 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 89s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 89s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 89s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 90s]: wall=91s frames=90 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fde6778 el1
+winvm-cpu[ 90s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 90s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 90s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 91s]: wall=92s frames=91 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 91s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 91s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 91s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+stats    92s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 125/s (100% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fc665e4
+  cpus: [0] on el1 pc 13fc665e4 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
+    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
+  code words: inline 0% out of line 0% literals 0%
+  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
+  light lookups failed/s: odd 9491, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
+  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
+  remote drop races/s: walking 0, filling 0, during 0
+  user light fills: shared region 0K/s, elsewhere 0K/s
+  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
+  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
+  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
+  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
+  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
+  process switches: 0/s saved, 0/s restored (0 entries each)
+  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
+  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
+  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
+  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  misses at: RET 0K/s, BR/BLR 9K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
+  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
+   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
+   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
+   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
+   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
+   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+winvm-diag[ 92s]: wall=93s frames=92 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 92s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 92s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 92s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 93s]: wall=94s frames=93 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fde6778 el1
+winvm-cpu[ 93s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 93s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 93s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 94s]: wall=95s frames=94 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 94s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 94s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 94s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 95s]: wall=96s frames=95 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=47a6977c el1
+winvm-cpu[ 95s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 95s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 95s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 96s]: wall=97s frames=96 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 96s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 96s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 96s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 97s]: wall=98s frames=97 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 97s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 97s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 97s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+winvm-diag[ 98s]: wall=99s frames=98 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
+winvm-cpu[ 98s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
+winvm-io[ 98s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
+winvm-io[ 98s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
+stats    99s: blocks 0.01M/s, translated 0/s (again: va 0% va+pa 0%; 0% of time, 0.0 insns, 0.0x), slow mem 0K/s, mrs 0K/s msr 0K/s sys 0K/s, exc 0/s irq 63/s, tlb flush 0/s, fetch walks 0K/s, wfi 125/s (100% idle), flushes 0/s (smc 0 ic 0 full 0), blocks held 30262 (9 MB, 0 full flushes), chained 0/s ijc fills 0K/s resets 0/s, el1 pc 13fd52710
+  cpus: [0] on el1 pc 13fd52710 [1] off el1 pc 0 [2] off el1 pc 0 [3] off el1 pc 0
+  cache drops/s: full 0, ASID 0, user VA 0, kernel VA 0, code 0 (whole user half 0, filter full 0, big user range 0)
+  block hash: 29966 buckets used, 2794 stale blocks, max chain 2, mean walk 1.0
+    worst: va 13fd03ae8 pa 13fd03ae8 flags 5 gen 0/0
+    worst: va 13fd0abf4 pa 13fd0abf4 flags 5 gen 0/0
+  code words: inline 0% out of line 0% literals 0%
+  new code pages 0/s; waits: tlbi acks 0/s 0.0%, device lock 0/s 0.0%, translation lock 0/s 0.0% (of one CPU)
+  light lookups failed/s: odd 9490, filters full 0, no mapping 0, no block yet 0; walked 0K/s
+  big user-range TLBIs/s: 0 TLB only in the range, 0 with no cached targets to drop; big kernel ranges 0
+  TLBIs left to other CPUs/s: raced 0, every address space's cached targets 0, big range 0, ASID or all 0
+  remote drop races/s: walking 0, filling 0, during 0
+  user light fills: shared region 0K/s, elsewhere 0K/s
+  code-page protects/s: none 0, one entry 0, whole-TLB scans 0
+  fast resume refused/s: state 0, exit request 0, interrupt 0, timer 0, not cached 0
+  WFE waits in place 0/s; exits chained as placed 0/s; SVC/ERET resumed in place 0/s
+  exit requests/s: TLBI posts 0, wakes 126 (of them device work 0), kick all 63, own 0
+  light refills 0K/s, light branch-cache fills 0K/s, chained to other pages 0/s
+  process switches: 0/s saved, 0/s restored (0 entries each)
+  tlb misses K/s: el0 empty 0 el0 conflict 0 el1 empty 0 el1 conflict 0
+  slow mem causes K/s: mmio 0 code-page write 0 page end 0 tlb miss 0 other 0 entry-but-tag 0
+  slow mem K/s: single 0 pair 0 literal 0 ldra 0 ordered 0 excl 0 cas 0 casp 0 atomic 0 vec 0/0
+  ijc fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  light fills into: empty 0K/s, live other salt 0K/s, dead salt 0K/s, same salt 0K/s
+  misses at: RET 0K/s, BR/BLR 9K/s, B/BL 0K/s, conditional 0K/s, MSR 0K/s, other 0K/s, unknown 0K/s
+  entries 0.01M/s: chain fill 0%, kick 1%, exception/sysreg 1%, interrupt 1%, cached target 0%, cache miss 98%
+   S3_3_C14_C3_2: 63 reads 63 writes/sys per s
+   S3_0_C12_C12_0: 63 reads 0 writes/sys per s
+   S3_0_C12_C12_1: 0 reads 63 writes/sys per s
+   S3_3_C14_C0_2: 63 reads 0 writes/sys per s
+   S3_3_C14_C3_1: 63 reads 0 writes/sys per s
+   mrs pc 13fd8a7e8 lr 13fd8a448: 63/s
+   mrs pc 13fdda38c lr 13fdd9288: 63/s
+   mrs pc 13fd8a800 lr 13fd8a47c: 63/s
+   mrs pc 13fd8a7f8 lr 13fd8a474: 63/s
+winvm-diag[ 99s]: wall=100s frames=99 fb=800x600 lit=100 hash=cf399f0aa1b0b35 pc0=13fd90a04 el1
 winvm-cpu[ 99s]: c0=13fd90a04/el1 c1=0/el1 c2=0/el1 c3=0/el1
 winvm-io[ 99s]: cd1 READ cmds=184 (+0) bytes=1574912 (+0) last_lba=307 nblk=1
 winvm-io[ 99s]: cd2 READ cmds=42 (+0) bytes=86016 (+0) last_lba=0 nblk=1
@@ -973,9 +1057,9 @@ winvm exit=0
 == vm dir
 + ls -la /d/a/_temp/vm
 total 25299196
-drwxr-xr-x 1 runneradmin 197121           0 Dec 26 05:56 .
-drwxr-xr-x 1 runneradmin 197121           0 Dec 26 05:57 ..
--rw-r--r-- 1 runneradmin 197121    67108864 Dec 26 05:55 code.fd
--rw-r--r-- 1 runneradmin 197121 25769803776 Dec 26 05:56 disk.img
--rw-r--r-- 1 runneradmin 197121     2349056 Dec 26 05:55 drivers.iso
--rw-r--r-- 1 runneradmin 197121    67108864 Dec 26 05:56 vars.fd
+drwxr-xr-x 1 runneradmin 197121           0 Dec 26 06:02 .
+drwxr-xr-x 1 runneradmin 197121           0 Dec 26 06:03 ..
+-rw-r--r-- 1 runneradmin 197121    67108864 Dec 26 06:01 code.fd
+-rw-r--r-- 1 runneradmin 197121 25769803776 Dec 26 06:02 disk.img
+-rw-r--r-- 1 runneradmin 197121     2349056 Dec 26 06:01 drivers.iso
+-rw-r--r-- 1 runneradmin 197121    67108864 Dec 26 06:02 vars.fd
