@@ -797,6 +797,10 @@ int hv_winvm_run_cpu0(void) {
                 board.flash1->status = 0x80;
             }
             if (board.fb) board.fb->active = 0;
+            /* Put every vCPU back at the firmware entry and clear the halted flags
+               (halted == 2 on CPU 0 is what brought us here): without this hv_run()
+               returns HV_EXIT_HALT at once and the "reboot" is an endless print loop. */
+            hv_winvirt_reset_cpu(&board);
             m.flush_pending = 1;
             spawn_secondaries();
             continue;
