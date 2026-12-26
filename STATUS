@@ -1,0 +1,9 @@
+commit=5b436aedf52d05538b3532f2718c50ec56731063
+ref=halowin-applevm
+run_id=51904343392
+run_number=2
+time_utc=2026-12-26T05:43:56Z
+xcode=Xcode 26.6
+xcode27=skipped-no-secrets
+result=failure
+log=build.log
