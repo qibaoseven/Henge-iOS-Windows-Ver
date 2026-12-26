@@ -19,6 +19,11 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
     private let keyField = UITextField()
     private lazy var accessory = WinKeyboardAccessoryView(display: self)
 
+    /// iOS only calls `shouldChangeCharactersIn` for a delete when there is at least one
+    /// character to delete, so an empty field would swallow every backspace. Keep one
+    /// zero-width space in the field as a deletable sentinel.
+    private static let sentinel = "\u{200B}"
+
     override var canBecomeFirstResponder: Bool { true }
 
     /// AppleVM's presenter reads `metalLayer.drawableSize` and skips every frame while it is
@@ -45,7 +50,7 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
         keyField.smartQuotesType = .no
         keyField.smartDashesType = .no
         keyField.returnKeyType = .default
-        keyField.text = ""
+        keyField.text = WinDisplayUIView.sentinel
         keyField.inputAccessoryView = accessory
         keyField.alpha = 0.02
         keyField.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
@@ -137,6 +142,7 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
                    replacementString string: String) -> Bool {
         if string.isEmpty { tap(0x2A) } // backspace
         for ch in string { send(ch) }
+        textField.text = WinDisplayUIView.sentinel // keep a deletable char for next backspace
         return false
     }
 
