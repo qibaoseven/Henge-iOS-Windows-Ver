@@ -6,7 +6,7 @@ import Foundation
 struct WinMachine: Codable, Identifiable, Hashable {
     var id: UUID = UUID()
     var name: String
-    var ramMB: Int = 6144
+    var ramMB: Int = 4096
     var cpus: Int = 4
     var diskGB: Int = 32
     var stage: Int = 0
@@ -33,6 +33,9 @@ struct WinMachine: Codable, Identifiable, Hashable {
     var payloadISOPath: String { folder.appendingPathComponent("payload.iso").path }
     /// The driver disc that ships inside the app.
     var driverISOPath: String { folder.appendingPathComponent("drivers.iso").path }
+    /// AppleVM's WinKit disk (WINKIT: viogpu3d + NetKVM + START.bat), attached as the
+    /// second NVMe disk so both driver packs stay available in the same machine.
+    var winkitPath: String { folder.appendingPathComponent("winkit.img").path }
 
     var peISOExists: Bool { FileManager.default.fileExists(atPath: peISOPath) }
     var payloadISOExists: Bool { FileManager.default.fileExists(atPath: payloadISOPath) }
@@ -44,7 +47,7 @@ struct WinMachine: Codable, Identifiable, Hashable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(UUID.self, forKey: .id)
         name = try c.decode(String.self, forKey: .name)
-        ramMB = try c.decodeIfPresent(Int.self, forKey: .ramMB) ?? 6144
+        ramMB = try c.decodeIfPresent(Int.self, forKey: .ramMB) ?? 4096
         cpus = try c.decodeIfPresent(Int.self, forKey: .cpus) ?? 4
         diskGB = try c.decodeIfPresent(Int.self, forKey: .diskGB) ?? 32
         stage = try c.decodeIfPresent(Int.self, forKey: .stage) ?? 0
@@ -142,6 +145,12 @@ enum WinStore {
         if !FileManager.default.fileExists(atPath: m.driverISOPath),
            let src = Bundle.main.url(forResource: "drivers", withExtension: "iso") {
             try FileManager.default.copyItem(at: src, to: URL(fileURLWithPath: m.driverISOPath))
+        }
+        // AppleVM's WinKit pack too: kept side by side with our drivers.iso, the user
+        // picks whichever works better inside Windows.
+        if !FileManager.default.fileExists(atPath: m.winkitPath),
+           let src = Bundle.main.url(forResource: "winkit", withExtension: "img") {
+            try FileManager.default.copyItem(at: src, to: URL(fileURLWithPath: m.winkitPath))
         }
     }
 }

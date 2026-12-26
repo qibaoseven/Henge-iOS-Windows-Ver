@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "winvirt.h"
+#include "halo3d/virtio_gpu.h"
+#include "halo3d/gpu_renderer.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -214,7 +216,19 @@ int hv_winvirt_create(HvWinVirt *b, HvMachine *m, HvCpu *cpu, int ncpus, uint64_
         uint32_t gw = 1210, gh = 834;
         const char *gs = getenv("HV_GPU_SIZE");
         if (gs) sscanf(gs, "%ux%u", &gw, &gh);
-        b->gpu = hv_virtio_gpu_create(m, b->pcie, b->fb, gw, gh);
+        if (getenv("HV_GPU3D_HALO")) {
+            /* HaloWin's own 3D stack (pluggable HvGpuRenderer, VIRGL=1 / libvirglrenderer),
+               kept side by side with AppleVM's virtio_gpu3d so the two can be compared. */
+            HvVirtioGpuHalo *h = hv_virtio_gpu_halo_create(m, b->pcie, b->fb);
+            if (h) {
+                hv_virtio_gpu_halo_set_preferred(h, gw, gh);
+                const HvGpuRenderer *r = hv_gpu_renderer_virgl();
+                if (r) hv_virtio_gpu_halo_set_renderer(h, r);
+                b->gpu_halo = h;
+            }
+        } else {
+            b->gpu = hv_virtio_gpu_create(m, b->pcie, b->fb, gw, gh);
+        }
     }
     if (disk1) b->nvme1 = hv_nvme_create(m, b->pcie, disk1, "WIN11INST");
     (void)enable_sound;

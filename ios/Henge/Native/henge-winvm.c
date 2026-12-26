@@ -71,11 +71,29 @@ int henge_winvm_boot(const char *code_fd, const char *vars_fd, const char *disk0
         return -1;
     }
 
+    /* AppleVM's WinKit disk sits next to the firmware (WinMachine.prepare copies it
+       there). It goes in as the second, read-only NVMe disk: Windows' inbox stornvme
+       shows it as another drive inside the installed system, while our own
+       drivers.iso rides on cd2. Both driver packs stay available side by side. */
+    char winkit[1024];
+    const char *winkit_path = NULL;
+    {
+        const char *slash = strrchr(code_fd, '/');
+        if (slash && (size_t)(slash - code_fd) + sizeof "/winkit.img" < sizeof winkit) {
+            size_t n = (size_t)(slash - code_fd);
+            memcpy(winkit, code_fd, n);
+            snprintf(winkit + n, sizeof winkit - n, "/winkit.img");
+            struct stat st;
+            if (stat(winkit, &st) == 0 && S_ISREG(st.st_mode)) winkit_path = winkit;
+        }
+    }
+
     HvWinVmConfig c;
     memset(&c, 0, sizeof c);
     c.code_fd = code_fd;
     c.vars_fd = vars_fd;
     c.disk0 = disk0;
+    c.disk1 = winkit_path;
     c.cd0 = cd0;
     c.cd1 = cd1;
     c.cd2 = cd2;

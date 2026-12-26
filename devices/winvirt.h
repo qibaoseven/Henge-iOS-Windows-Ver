@@ -80,7 +80,8 @@ typedef struct HvWinVirt {
     HvXhci *usb;
     HvHda *hda;
     HvVirtioSnd *snd;
-    HvVirtioGpu *gpu;
+    HvVirtioGpu *gpu;          /* AppleVM 3D path: virtio_gpu.c + virtio_gpu3d.c */
+    void *gpu_halo;            /* HaloWin 3D path: halo3d/virtio_gpu.c + gpu_renderer_virgl.c (HV_GPU3D_HALO=1) */
 
     uint32_t ged_events;
     void (*poll)(void);

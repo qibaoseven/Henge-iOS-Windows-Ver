@@ -1,5 +1,11 @@
 CC = clang
-CFLAGS = -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices
+CFLAGS = -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d
+# HaloWin's own 3D renderer path (devices/halo3d): only links when VIRGL=1
+VIRGL ?= 0
+ifeq ($(VIRGL),1)
+CFLAGS += -DHV_HAVE_VIRGL
+VIRGL_LIBS = -lvirglrenderer
+endif
 OBJCFLAGS = -fobjc-arc -Wall -Wextra -O2 -g -Icore -Ihost -Idevices
 B = build
 
@@ -14,7 +20,8 @@ ENGINE = $(CORE) $(HOST)
 DEV = $(B)/acpi.o $(B)/fb_display.o $(B)/fb_metal.o $(B)/fdt.o $(B)/fw_cfg.o $(B)/gicv3.o $(B)/hda.o \
       $(B)/nvme.o $(B)/pcie.o $(B)/pflash.o $(B)/pl011.o $(B)/pl031.o $(B)/pl061.o $(B)/timer.o \
       $(B)/virtio.o $(B)/virtio_blk.o $(B)/virtio_input.o $(B)/virtio_net.o $(B)/virtio_snd.o $(B)/virtio_gpu.o $(B)/virtio_gpu3d.o \
-      $(B)/winvirt.o $(B)/xhci.o $(B)/usb_storage.o $(B)/xhci_trace.o
+      $(B)/winvirt.o $(B)/xhci.o $(B)/usb_storage.o $(B)/xhci_trace.o \
+      $(B)/halo3d/virtio_gpu.o $(B)/halo3d/gpu_renderer.o $(B)/halo3d/gpu_renderer_virgl.o
 
 VM_HOST = $(B)/winvm.o $(B)/net_slirp.o $(B)/share.o $(B)/audio_mac.o $(B)/hvsparse.o
 
@@ -46,7 +53,10 @@ $(B)/%.o: devices/%.c devices/*.h core/*.h host/*.h | $(B)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(B)/winvm: $(B)/main_mac.o $(ENGINE) $(DEV) $(VM_HOST)
-	$(CC) $(B)/main_mac.o $(ENGINE) $(DEV) $(VM_HOST) $(SLIRP_LIBS) $(MAC_FRAMEWORKS) -o $@
+	$(CC) $(B)/main_mac.o $(ENGINE) $(DEV) $(VM_HOST) $(SLIRP_LIBS) $(MAC_FRAMEWORKS) $(VIRGL_LIBS) -o $@
+$(B)/halo3d/%.o: devices/halo3d/%.c devices/halo3d/*.h devices/*.h core/*.h host/*.h | $(B)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(B)/test_classify: tests/test_classify.c tests/classify_cases.s $(B)/classify.o
 	$(CC) $(CFLAGS) $^ -o $@
@@ -73,14 +83,14 @@ $(B):
 IOS_SDK = $(shell xcrun --sdk iphoneos --show-sdk-path)
 IOS_CC = xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=17.0 -isysroot $(IOS_SDK)
 IOS_SLIRP_INC ?= ios/deps/include/slirp
-IOS_CFLAGS = -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -I$(IOS_SLIRP_INC)
+IOS_CFLAGS = -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -I$(IOS_SLIRP_INC)
 IOS_OBJCFLAGS = -fobjc-arc -Wall -Wextra -O2 -g -Icore -Ihost -Idevices
 IB = build/ios
 
 IOS_C_SRC = $(wildcard core/*.c) \
             host/jit_region.c host/disk.c host/winvm.c host/net_slirp.c host/share.c \
             host/audio_mac.c host/hvsparse.c host/prof_ios.c \
-            $(wildcard devices/*.c)
+            $(wildcard devices/*.c) devices/halo3d/virtio_gpu.c devices/halo3d/gpu_renderer.c devices/halo3d/gpu_renderer_virgl.c
 IOS_OBJ = $(patsubst %.c,$(IB)/%.o,$(IOS_C_SRC)) $(IB)/host/enter.o $(IB)/devices/fb_metal.o
 
 $(IB)/core/mmu.o: core/mmu.c core/*.h host/*.h devices/*.h

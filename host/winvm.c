@@ -19,6 +19,8 @@
 #include "dispatch.h"
 #include "net_slirp.h"
 #include "share.h"
+#include "halo3d/virtio_gpu.h"
+#include "halo3d/gpu_renderer.h"
 
 static HvMachine m;
 static HvCpu cpus[HV_MAX_CPUS];
@@ -145,10 +147,19 @@ uint64_t hv_winvm_display_frames(void) {
 }
 
 int hv_winvm_gpu_status(char *buf, unsigned len) {
+    if (board.gpu_halo) {
+        if (buf && len) snprintf(buf, len, "halo3d (HvGpuRenderer, virglrenderer %s)",
+                                 hv_gpu_renderer_virgl() ? "linked" : "not linked: 2D only");
+        return 0;
+    }
     return hv_virtio_gpu_describe(board.gpu, buf, len);
 }
 
 void hv_winvm_set_preferred_display(uint32_t w, uint32_t h) {
+    if (board.gpu_halo) {
+        hv_virtio_gpu_halo_set_preferred((HvVirtioGpuHalo *)board.gpu_halo, w, h);
+        return;
+    }
     hv_virtio_gpu_set_preferred(board.gpu, w, h);
 }
 
