@@ -47,10 +47,12 @@ jobs:
     steps:
       - name: Runner facts
         run: |
-          uname -m
-          sw_vers
-          sysctl -n hw.ncpu hw.memsize
-          df -h / "$RUNNER_TEMP"
+          {
+            uname -m
+            sw_vers
+            sysctl -n hw.ncpu hw.memsize
+            df -h / "$RUNNER_TEMP"
+          } | tee "$RUNNER_TEMP/facts.txt"
           test "$(uname -m)" = arm64 || { echo "::error::runner is not arm64"; exit 1; }
 
       - name: Check out Henge (this branch)
@@ -66,7 +68,8 @@ jobs:
         run: |
           set -x
           pkg-config --cflags --libs slirp
-          make -j3 build/winvm
+          set -o pipefail
+          make -j3 build/winvm 2>&1 | tee "$RUNNER_TEMP/build.log"
           ls -l build/winvm
           file build/winvm
 
@@ -148,6 +151,7 @@ jobs:
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           rm -rf "$OUT"
           if ! git clone -q --depth 1 --branch ci-macos-logs "$REMOTE" "$OUT" 2>/dev/null; then
+            rm -rf "$OUT"
             mkdir -p "$OUT"
             git -C "$OUT" init -q
             git -C "$OUT" remote add origin "$REMOTE"
@@ -171,7 +175,9 @@ jobs:
             echo "job_status=${{ job.status }}"
             echo "winvm_rc=${winvm_rc:-none}"
           } > "$D/STATUS"
-          cp "$RUNNER_TEMP/run.log" "$D/run.log" || true
+          for f in facts.txt build.log run.log; do
+            [ -f "$RUNNER_TEMP/$f" ] && cp "$RUNNER_TEMP/$f" "$D/$f" || true
+          done
           if [ -d "$RUNNER_TEMP/diag" ]; then
             cp "$RUNNER_TEMP/diag/final.png" "$D/" 2>/dev/null || true
             cp "$RUNNER_TEMP/diag/diag-stall.png" "$D/" 2>/dev/null || true
