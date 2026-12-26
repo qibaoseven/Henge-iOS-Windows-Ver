@@ -68,6 +68,7 @@ jobs:
         run: |
           set -x
           pkg-config --cflags --libs slirp
+          mkdir -p build/halo3d
           set -o pipefail
           make -j3 build/winvm 2>&1 | tee "$RUNNER_TEMP/build.log"
           ls -l build/winvm
