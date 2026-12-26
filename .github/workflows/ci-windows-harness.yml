@@ -1,0 +1,204 @@
+# .github/workflows/ci-windows-harness.yml
+# Headless Windows arm64 harness for the HaloWin AppleVM engine.
+#
+# windows-11-arm runners are 4 vCPU native arm64 Windows machines (free for
+# public repos) and far less contended than the macOS ones. The engine's core
+# is plain C + a little arm64 assembly, so scripts/build_win.sh builds it with
+# llvm-mingw: host/win_compat has shims for mach_absolute_time, mmap,
+# os_unfair_lock...; host/win_stubs.c replaces CoreAudio, SLIRP, share and
+# Metal (BMP instead of PNG). The harness itself is host/main_win.c.
+#
+# Logs are published to the ci-windows-logs branch.
+
+name: CI Windows arm64 harness (HaloWin AppleVM)
+
+on:
+  push:
+    branches: [ci-macos-harness]
+  workflow_dispatch:
+    inputs:
+      ram_mb:
+        description: "Guest RAM in MB"
+        default: "4096"
+      timeout_sec:
+        description: "Harness wall-clock limit (seconds)"
+        default: "660"
+
+concurrency:
+  group: ci-windows-harness
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  PE_ISO_URL: https://aka.doubaocdn.com/s/XQMlDFkraG
+  PE_ISO_MD5: 79487283adeef50af70bbb138d3d608c
+  LLVM_MINGW_URL: https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-x86_64.zip
+
+jobs:
+  harness:
+    runs-on: windows-11-arm
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out Henge (test branch)
+        uses: actions/checkout@v4
+        with:
+          path: Henge
+
+      - name: Runner facts
+        run: |
+          set -eux
+          uname -a
+          echo "PROCESSOR_ARCHITECTURE=$PROCESSOR_ARCHITECTURE"
+          systeminfo | grep -iE "System Model|Total Physical Memory|OS Name|System Type" || true
+          df -h "$RUNNER_TEMP" "$GITHUB_WORKSPACE" || true
+          mkdir -p "$RUNNER_TEMP/ci"
+          { uname -a; echo "ARCH=$PROCESSOR_ARCHITECTURE"; systeminfo 2>/dev/null | grep -iE "Total Physical Memory|OS Name|System Type"; } > "$RUNNER_TEMP/ci/facts.txt" || true
+          case "$PROCESSOR_ARCHITECTURE" in
+            ARM64|ARM64*) ;;
+            *) echo "::error::runner is not arm64"; exit 1;;
+          esac
+
+      - name: Cache llvm-mingw
+        id: tc-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/llvm-mingw
+          key: llvm-mingw-20261215-ucrt-x86_64
+
+      - name: Install llvm-mingw
+        if: steps.tc-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $zip = "$env:RUNNER_TEMP\llvm-mingw.zip"
+          Invoke-WebRequest -Uri $env:LLVM_MINGW_URL -OutFile $zip
+          $ex = "$env:RUNNER_TEMP\llvmx"
+          if (Test-Path $ex) { Remove-Item -Recurse -Force $ex }
+          Expand-Archive -Path $zip -DestinationPath $ex -Force
+          $d = Get-ChildItem $ex -Directory | Select-Object -First 1
+          if (Test-Path "$env:RUNNER_TEMP\llvm-mingw") { Remove-Item -Recurse -Force "$env:RUNNER_TEMP\llvm-mingw" }
+          Move-Item $d.FullName "$env:RUNNER_TEMP\llvm-mingw"
+          & "$env:RUNNER_TEMP\llvm-mingw\bin\aarch64-w64-mingw32-clang.exe" --version
+
+      - name: Build the Windows arm64 harness (build/win/winvm.exe)
+        working-directory: Henge
+        run: |
+          set -o pipefail
+          export PATH="$(cygpath -u "$RUNNER_TEMP")/llvm-mingw/bin:$PATH"
+          aarch64-w64-mingw32-clang --version | head -2
+          sh scripts/build_win.sh 2>&1 | tee "$RUNNER_TEMP/ci/build.log"
+
+      - name: Cache the WinPE ISO
+        id: iso-cache
+        uses: actions/cache@v4
+        with:
+          path: assets/pe.iso
+          key: pe-iso-${{ env.PE_ISO_MD5 }}
+
+      - name: Fetch the WinPE ISO
+        if: steps.iso-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euxo pipefail
+          mkdir -p assets
+          curl -fL --retry 5 --retry-delay 3 -o assets/pe.iso "$PE_ISO_URL"
+          ls -l assets/pe.iso
+
+      - name: Verify the WinPE ISO
+        run: |
+          set -euxo pipefail
+          test "$(stat -c %s assets/pe.iso)" = 474615808
+          echo "$PE_ISO_MD5  assets/pe.iso" | md5sum -c -
+
+      - name: Run the harness (headless)
+        id: run
+        env:
+          RAM_MB: ${{ inputs.ram_mb || '4096' }}
+          TIMEOUT_SEC: ${{ inputs.timeout_sec || '660' }}
+        run: |
+          set -u
+          T=$(cygpath -m "$RUNNER_TEMP")
+          VM="$T/vm"
+          DIAG="$T/diag"
+          mkdir -p "$VM" "$DIAG"
+          cp Henge/ios/Henge/Resources/code.fd "$VM/code.fd"
+          cp Henge/ios/Henge/Resources/vars.fd "$VM/vars.fd"
+          cp Henge/ios/Henge/Resources/drivers.iso "$VM/drivers.iso"
+
+          export HV_DIAG_DIR="$DIAG"
+          export HV_STATS=10
+          export HV_HZ=60
+          export HV_FLUSH=1
+          export HV_WFI_SPIN=0
+          export HV_DISPLAY_HZ=60
+
+          set +e
+          ./Henge/build/win/winvm.exe --code "$VM/code.fd" --vars "$VM/vars.fd" \
+            --cd0 "$(cygpath -m "$GITHUB_WORKSPACE/assets/pe.iso")" --cd2 "$VM/drivers.iso" \
+            --cpus 4 --ram "$RAM_MB" --no-net --stats 10 --log 1 \
+            --timeout "$TIMEOUT_SEC" \
+            > "$RUNNER_TEMP/ci/run.log" 2>&1
+          RC=$?
+          set -e
+          echo "winvm exit=$RC" | tee -a "$RUNNER_TEMP/ci/run.log"
+          echo "winvm_rc=$RC" >> "$GITHUB_ENV"
+          ls -la "$DIAG" | head -20 || true
+          tail -30 "$RUNNER_TEMP/ci/run.log" || true
+
+      - name: Publish logs to ci-windows-logs branch
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          OUT="$RUNNER_TEMP/ci-logs"
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf "$OUT"
+          if ! git clone -q --depth 1 --branch ci-windows-logs "$REMOTE" "$OUT" 2>/dev/null; then
+            rm -rf "$OUT"
+            mkdir -p "$OUT"
+            git -C "$OUT" init -q
+            git -C "$OUT" remote add origin "$REMOTE"
+            git -C "$OUT" checkout -q --orphan ci-windows-logs
+          fi
+          cd "$OUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name 'run-*' -exec rm -rf {} +
+          ls -d run-* 2>/dev/null | sort -r | tail -n +3 | xargs -r rm -rf
+
+          D="run-${GITHUB_RUN_NUMBER}"
+          mkdir -p "$D"
+          {
+            echo "commit=${GITHUB_SHA}"
+            echo "ref=${GITHUB_REF_NAME}"
+            echo "run_id=${GITHUB_RUN_ID}"
+            echo "run_number=${GITHUB_RUN_NUMBER}"
+            echo "time_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "job_status=${{ job.status }}"
+            echo "winvm_rc=${winvm_rc:-none}"
+          } > "$D/STATUS"
+          for f in facts.txt build.log run.log; do
+            [ -f "$RUNNER_TEMP/ci/$f" ] && cp "$RUNNER_TEMP/ci/$f" "$D/$f" || true
+          done
+          if [ -d "$RUNNER_TEMP/diag" ]; then
+            cp "$RUNNER_TEMP/diag/final.png" "$D/final.bmp" 2>/dev/null || true
+            cp "$RUNNER_TEMP/diag/diag-stall.png" "$D/diag-stall.bmp" 2>/dev/null || true
+            NEW=$(ls -t "$RUNNER_TEMP"/diag/diag-[0-9]*.png 2>/dev/null | head -1 || true)
+            [ -n "$NEW" ] && cp "$NEW" "$D/latest-shot.bmp" || true
+          fi
+          du -sh "$D" || true
+          git add -A
+          git commit -q -m "ci: Windows arm64 harness run ${GITHUB_RUN_NUMBER} for ${GITHUB_SHA:0:8} [skip ci]" || true
+          for attempt in 1 2 3; do
+            if git push -q origin HEAD:ci-windows-logs; then exit 0; fi
+            echo "push attempt $attempt failed; rebasing"
+            git pull -q --rebase --depth 1 origin ci-windows-logs || git rebase --abort || true
+          done
+          exit 1

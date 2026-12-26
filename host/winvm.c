@@ -11,7 +11,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if !defined(_WIN32)
 #include <sys/ucontext.h>
+#endif
 #include <time.h>
 #include <unistd.h>
 
@@ -70,6 +72,15 @@ static int fail(char *err, size_t n, const char *msg) {
     return -1;
 }
 
+#if defined(_WIN32)
+static void on_ill(int sig) {
+    fprintf(stderr, "winvm: signal %d\n", sig);
+    for (int i = 0; i < ncpus; i++)
+        fprintf(stderr, "  cpu %d: guest_pc=%llx el=%u\n", i, (unsigned long long)cpus[i].pc, cpus[i].el);
+    fflush(stderr);
+    signal(sig, SIG_DFL);
+}
+#else
 static struct sigaction prior_ill, prior_bus, prior_segv;
 static void on_ill(int sig, siginfo_t *info, void *ctx) {
     ucontext_t *uc = ctx;
@@ -89,6 +100,7 @@ static void on_ill(int sig, siginfo_t *info, void *ctx) {
     struct sigaction *prior = sig == SIGILL ? &prior_ill : sig == SIGBUS ? &prior_bus : &prior_segv;
     sigaction(sig, prior, NULL);
 }
+#endif
 
 /* The iOS sampling profiler (host/prof_ios.c, HV_PROF_IOS): every guest CPU thread registers itself. */
 void (*hv_prof_register)(void);
@@ -101,6 +113,7 @@ static void prepare_cpu_thread(void) {
     static __thread int done;
     if (done) return;
     done = 1;
+#if !defined(_WIN32)
     stack_t ss = {.ss_sp = malloc(1u << 16), .ss_size = 1u << 16, .ss_flags = 0};
     if (ss.ss_sp) sigaltstack(&ss, NULL);
     sigset_t set;
@@ -111,6 +124,7 @@ static void prepare_cpu_thread(void) {
     sigdelset(&set, SIGTRAP);
     sigdelset(&set, SIGFPE);
     pthread_sigmask(SIG_BLOCK, &set, NULL);
+#endif
 
     const char *q = getenv("HV_QOS");
 #if TARGET_OS_IPHONE
@@ -182,12 +196,17 @@ int hv_winvm_create(const HvWinVmConfig *c, char *err, size_t errlen) {
     atomic_store(&stop_requested, 0);
     vm_t0 = vm_now();
 
+#if defined(_WIN32)
+    signal(SIGILL, on_ill);
+    signal(SIGSEGV, on_ill);
+#else
     struct sigaction ill = {.sa_flags = SA_SIGINFO | SA_ONSTACK};
     ill.sa_sigaction = on_ill;
     sigaction(SIGILL, &ill, &prior_ill);
     sigaction(SIGBUS, &ill, &prior_bus);
     sigaction(SIGSEGV, &ill, &prior_segv);
     signal(SIGPIPE, SIG_IGN);
+#endif
 
     HvDisk *d0_ptr = NULL, *d1_ptr = NULL;
     if (c->disk0 && *c->disk0) {

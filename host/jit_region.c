@@ -1,5 +1,62 @@
 #include "jit_region.h"
 
+#if defined(_WIN32)
+/* Windows arm64: the process may allocate RWX pages itself, so one mapping is
+   both the writable and the executable view (rw_diff = 0), like macOS MAP_JIT. */
+#include <string.h>
+#include <windows.h>
+
+int hv_jit_region_open(HvJitRegion *region, size_t bytes) {
+    memset(region, 0, sizeof *region);
+    void *p = VirtualAlloc(NULL, bytes, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (!p) return -1;
+    region->base = p;
+    region->capacity = bytes / sizeof(uint32_t);
+    region->owned = 1;
+    return 0;
+}
+
+int hv_jit_region_attach(HvJitRegion *region, void *rx, void *rw, size_t bytes) {
+    memset(region, 0, sizeof *region);
+    (void)rw;
+    if (!rx || bytes < 4096) return -1;
+    region->base = rx;
+    region->capacity = bytes / sizeof(uint32_t);
+    return 0;
+}
+
+void hv_jit_region_close(HvJitRegion *region) {
+    if (region->owned && region->base) VirtualFree(region->base, 0, MEM_RELEASE);
+    memset(region, 0, sizeof *region);
+}
+
+void hv_jit_write(HvJitRegion *region, uint32_t *start, const void *src, size_t bytes) {
+    (void)region;
+    if (bytes == 4) {
+        uint32_t word;
+        memcpy(&word, src, 4);
+        __atomic_store_n(start, word, __ATOMIC_RELEASE);
+        return;
+    }
+    memcpy(start, src, bytes);
+}
+
+void hv_jit_finish(HvJitRegion *region, uint32_t *start, size_t words) {
+    (void)region;
+    if (start && words) FlushInstructionCache(GetCurrentProcess(), start, words * sizeof(uint32_t));
+}
+
+uint32_t *hv_jit_reserve(HvJitRegion *region, size_t words) {
+    words = (words + 1) & ~(size_t)1;
+    size_t at = __atomic_fetch_add(&region->used, words, __ATOMIC_RELAXED);
+    size_t cap = region->limit && region->limit < region->capacity ? region->limit : region->capacity;
+    if (at + words > cap) return NULL;
+    return region->base + at;
+}
+
+void hv_jit_reset(HvJitRegion *region) { region->used = 0; }
+
+#else /* macOS / iOS */
 #include <TargetConditionals.h>
 #include <libkern/OSCacheControl.h>
 #include <mach/mach.h>
@@ -103,3 +160,4 @@ uint32_t *hv_jit_reserve(HvJitRegion *region, size_t words) {
 void hv_jit_reset(HvJitRegion *region) {
     region->used = 0;
 }
+#endif /* _WIN32 */

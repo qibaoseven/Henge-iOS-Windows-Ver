@@ -20,6 +20,13 @@
 #include "mmu.h"
 #include "timer.h"
 
+#if defined(_WIN32)
+/* No iOS Jetsam ledger here: the guest RAM is a plain VirtualAlloc mapping. */
+uint8_t *hv_alloc_no_footprint(uint64_t size) {
+    (void)size;
+    return NULL;
+}
+#else
 extern kern_return_t mach_memory_entry_ownership(mach_port_t entry, task_t owner, int ledger_tag, int ledger_flags);
 
 uint8_t *hv_alloc_no_footprint(uint64_t size) {
@@ -58,6 +65,7 @@ uint8_t *hv_alloc_no_footprint(uint64_t size) {
             (unsigned long long)(size >> 20));
     return (uint8_t *)base;
 }
+#endif
 
 struct PrefaultArgs {
     uint8_t *ram;
