@@ -430,6 +430,10 @@ static uint32_t helper(HvCpu *cpu, const HvHelperInfo *info_in) {
         }
         return hv_mem_emulate(cpu, info->insn, info->pc);
     case HV_OP_MRS: {
+        if (cpu->m->stats_interval && info->pc == 0x13c440398ull) {
+            static int n;
+            if (n < 80) { n++; fprintf(stderr, "STALLCALL lr=%llx w0=%llu cnt=%llx\n", (unsigned long long)cpu->x[30], (unsigned long long)(uint32_t)cpu->x[0], (unsigned long long)cpu->x[9]); }
+        }
         uint32_t rr = hv_sysreg_mrs(cpu, info->insn, info->pc);
         int rt = info->insn & 31;
         if (cpu->m->stats_interval && rt != 31) mrs_pc_value(info->pc, cpu->x[30], cpu->x[rt]);
