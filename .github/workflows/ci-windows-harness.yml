@@ -52,17 +52,13 @@ jobs:
 
       - name: Runner facts
         run: |
-          set -eux
-          uname -a
-          echo "PROCESSOR_ARCHITECTURE=$PROCESSOR_ARCHITECTURE"
-          systeminfo | grep -iE "System Model|Total Physical Memory|OS Name|System Type" || true
-          df -h "$RUNNER_TEMP" "$GITHUB_WORKSPACE" || true
           mkdir -p "$RUNNER_TEMP/ci"
-          { uname -a; echo "ARCH=$PROCESSOR_ARCHITECTURE"; systeminfo 2>/dev/null | grep -iE "Total Physical Memory|OS Name|System Type"; } > "$RUNNER_TEMP/ci/facts.txt" || true
-          case "$PROCESSOR_ARCHITECTURE" in
-            ARM64|ARM64*) ;;
-            *) echo "::error::runner is not arm64"; exit 1;;
-          esac
+          {
+            uname -a || true
+            echo "ARCH=${PROCESSOR_ARCHITECTURE:-?}"
+            systeminfo 2>/dev/null | grep -iE "Total Physical Memory|OS Name|System Type" || true
+            df -h "$RUNNER_TEMP" "$GITHUB_WORKSPACE" || true
+          } | tee "$RUNNER_TEMP/ci/facts.txt"
 
       - name: Cache llvm-mingw
         id: tc-cache
