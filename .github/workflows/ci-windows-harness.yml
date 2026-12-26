@@ -138,6 +138,7 @@ jobs:
           export HV_WFI_SPIN=0
           export HV_DISPLAY_HZ=60
 
+          export PATH="$RT/llvm-mingw/bin:$PATH"
           set +e
           ./Henge/build/win/winvm.exe --code "$VM/code.fd" --vars "$VM/vars.fd" \
             --cd0 "$(cygpath -m "$GITHUB_WORKSPACE/assets/pe.iso")" --cd2 "$VM/drivers.iso" \
@@ -147,6 +148,7 @@ jobs:
           RC=$?
           set -e
           echo "winvm exit=$RC" | tee -a "$RT/ci/run.log"
+          if [ "$RC" != 0 ]; then ldd Henge/build/win/winvm.exe 2>&1 | head -20 | tee -a "$RT/ci/run.log" || true; fi
           echo "winvm_rc=$RC" >> "$GITHUB_ENV"
           ls -la "$DIAG" | head -20 || true
           tail -30 "$RT/ci/run.log" || true

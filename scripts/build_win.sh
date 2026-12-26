@@ -32,5 +32,5 @@ for f in $SRC; do
 done
 "$CC" -c host/enter.S -o "$B/enter.o"
 OBJ="$OBJ $B/enter.o"
-"$CC" $CFLAGS $OBJ -o "$B/winvm.exe" -lws2_32 -lpthread
+"$CC" $CFLAGS $OBJ -o "$B/winvm.exe" -static -lws2_32 -lpthread
 ls -l "$B/winvm.exe"
