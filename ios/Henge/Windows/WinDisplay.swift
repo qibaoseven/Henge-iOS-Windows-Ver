@@ -9,10 +9,13 @@ import UIKit
 ///
 /// Two pointer styles share that one tablet:
 ///  - 触控 (default): absolute. Wherever the finger goes down is where Windows'
-///    pointer goes; dragging drags, a double tap is a right click, two fingers scroll.
+///    pointer goes; dragging drags, two quick taps are a double click (two
+///    presses at the same spot), a two-finger tap is a right click, two fingers
+///    moving scroll.
 ///  - 鼠标 (WinEngine.mouseMode): trackpad-like. Dragging moves the pointer
-///    relative to where it is, a tap is a left click, a double tap a right
-///    click, holding still and then dragging drags with the left button held.
+///    relative to where it is, a tap is a left click (two taps a double click),
+///    a two-finger tap a right click, holding still and then dragging drags
+///    with the left button held.
 final class WinDisplayUIView: UIView, UITextFieldDelegate {
     override class var layerClass: AnyClass { CAMetalLayer.self }
     var metalLayer: CAMetalLayer { layer as! CAMetalLayer }
@@ -20,9 +23,13 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
     /// The one on screen, so the controls can toggle the software keyboard.
     static weak var current: WinDisplayUIView?
 
-    private enum Mode { case none, leftDrag, rightDrag, scroll, mouseMove, mouseDrag }
+    private enum Mode { case none, leftDrag, rightDrag, twoFinger, scroll, mouseMove, mouseDrag }
     private var mode: Mode = .none
     private var lastScrollY: CGFloat = 0
+    /// Two fingers: where their midpoint was, and how far it has drifted since
+    /// they went down. A short, still tap is a right click; drift turns it into scroll.
+    private var lastTwoCenter: CGPoint = .zero
+    private var twoFingerTravelled: CGFloat = 0
     /// Last point seen in mouse mode, for the relative delta.
     private var panLast: CGPoint = .zero
     private let keyField = UITextField()
@@ -143,6 +150,23 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
             hypot(loc.x - lastTapPoint.x, loc.y - lastTapPoint.y) < WinDisplayUIView.doubleTapSlop
     }
 
+    /// The touches still on the glass (a finger that lifted is gone).
+    private func activeTouches(_ event: UIEvent?) -> [UITouch] {
+        guard let all = event?.allTouches else { return [] }
+        return all.filter { $0.phase == .began || $0.phase == .moved || $0.phase == .stationary }
+    }
+
+    private func centroid(_ ts: [UITouch]) -> CGPoint {
+        var x: CGFloat = 0, y: CGFloat = 0
+        for t in ts {
+            let p = t.location(in: self)
+            x += p.x
+            y += p.y
+        }
+        let n = CGFloat(max(1, ts.count))
+        return CGPoint(x: x / n, y: y / n)
+    }
+
     private func cancelLongPress() {
         longPress?.cancel()
         longPress = nil
@@ -165,16 +189,22 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
         guard let t = touches.first else { return }
         let loc = t.location(in: self)
 
-        if (event?.allTouches?.count ?? 1) >= 2 {
-            // Two fingers scroll. Let go of whatever was held first so a button
-            // cannot stay down while the wheel turns.
+        let down = activeTouches(event)
+        if down.count >= 2 {
+            // Two fingers: a quick still tap is the right click, moving them
+            // scrolls. Let go of whatever was held first so a button cannot
+            // stay down while the wheel turns.
             if mode == .leftDrag || mode == .rightDrag {
-                WinEngine.shared.pointer(normalized(loc), buttons: 0)
+                WinEngine.shared.pointer(normalized(touchStart), buttons: 0)
             } else if mode == .mouseDrag {
                 WinEngine.shared.mousePress(0)
             }
-            mode = .scroll
-            lastScrollY = loc.y
+            let c = centroid(down)
+            mode = .twoFinger
+            touchStartTime = CACurrentMediaTime()
+            twoFingerTravelled = 0
+            lastTwoCenter = c
+            lastScrollY = c.y
             return
         }
 
@@ -184,8 +214,9 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
         panLast = loc
 
         if WinEngine.shared.mouseMode {
-            // Trackpad: the click is decided on lift so a double tap can be a
-            // right click; holding still picks the left button up (drag).
+            // Trackpad: the click is decided on lift so a tap can click
+            // without dragging the pointer; holding still picks the left
+            // button up (drag).
             mode = .mouseMove
             let work = DispatchWorkItem { [weak self] in
                 Task { @MainActor in self?.holdFired() }
@@ -197,12 +228,14 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
 
         let p = normalized(loc)
         let now = touchStartTime
+        mode = .leftDrag
         if isDoubleTap(loc, now) {
-            mode = .rightDrag
-            lastTapTime = 0 // consume it so a third tap starts a fresh pair
-            WinEngine.shared.pointer(p, buttons: 2)
+            // Second press of a double click: press at the first tap's spot so
+            // Windows' double-click rectangle is matched even if the finger
+            // moved a few points between the two taps.
+            lastTapTime = 0
+            WinEngine.shared.pointer(normalized(lastTapPoint), buttons: 1)
         } else {
-            mode = .leftDrag
             WinEngine.shared.pointer(p, buttons: 1)
         }
     }
@@ -216,12 +249,24 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
             WinEngine.shared.pointer(normalized(loc), buttons: 1)
         case .rightDrag:
             WinEngine.shared.pointer(normalized(loc), buttons: 2)
+        case .twoFinger:
+            let down = activeTouches(event)
+            guard down.count >= 2 else { break }
+            let c = centroid(down)
+            twoFingerTravelled = max(twoFingerTravelled, hypot(c.x - lastTwoCenter.x, c.y - lastTwoCenter.y))
+            lastTwoCenter = c
+            if twoFingerTravelled > 12 {
+                mode = .scroll // it is a scroll gesture, not a right-click tap
+                lastScrollY = c.y
+            }
         case .scroll:
-            let dy = loc.y - lastScrollY
-            lastScrollY = loc.y
+            let down = activeTouches(event)
+            let c = down.count >= 2 ? centroid(down) : loc
+            let dy = c.y - lastScrollY
+            lastScrollY = c.y
             if abs(dy) >= 8 {
                 // Finger down = wheel up: the sign the HID wheel expects.
-                WinEngine.shared.pointer(normalized(loc), buttons: 0, wheel: Int8(dy > 0 ? 1 : -1))
+                WinEngine.shared.pointer(normalized(c), buttons: 0, wheel: Int8(dy > 0 ? 1 : -1))
             }
         case .mouseMove:
             if travelled > 8 { cancelLongPress() } // it is a move, not a hold
@@ -240,21 +285,33 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
         let wasTap = now - touchStartTime < WinDisplayUIView.tapTime && travelled < WinDisplayUIView.tapSlop
         switch mode {
         case .leftDrag:
+            // Every tap is a plain left press+release, so two taps in a row are
+            // an ordinary double click; the second one just closes the pair.
             WinEngine.shared.pointer(normalized(loc), buttons: 0)
-            if wasTap { armDoubleTap(loc, now) }
+            if wasTap {
+                if isDoubleTap(loc, now) { lastTapTime = 0 } else { armDoubleTap(loc, now) }
+            }
         case .rightDrag:
             WinEngine.shared.pointer(normalized(loc), buttons: 0)
+        case .twoFinger:
+            if now - touchStartTime < WinDisplayUIView.tapTime && twoFingerTravelled < 12 {
+                // Two-finger tap = right click.
+                if WinEngine.shared.mouseMode {
+                    WinEngine.shared.mouseClick(2)
+                } else {
+                    let p = normalized(lastTwoCenter)
+                    WinEngine.shared.pointer(p, buttons: 2)
+                    WinEngine.shared.pointer(p, buttons: 0)
+                }
+            }
+            mode = .none
+            return
         case .scroll:
             break
         case .mouseMove:
             if wasTap {
-                if isDoubleTap(loc, now) {
-                    lastTapTime = 0
-                    WinEngine.shared.mouseClick(2) // right click
-                } else {
-                    armDoubleTap(loc, now)
-                    WinEngine.shared.mouseClick(1) // left click
-                }
+                if isDoubleTap(loc, now) { lastTapTime = 0 } else { armDoubleTap(loc, now) }
+                WinEngine.shared.mouseClick(1) // left click; two taps = double click
             }
         case .mouseDrag:
             WinEngine.shared.mousePress(0) // drop the left button taken on the hold

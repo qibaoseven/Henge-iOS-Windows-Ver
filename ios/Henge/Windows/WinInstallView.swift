@@ -160,8 +160,8 @@ struct WinInstallView: View {
             .controlSize(.large)
             .disabled(!engine.running)
             .accessibilityLabel(engine.mouseMode
-                ? "鼠标模式：拖动移动指针，轻点左键，双击右键"
-                : "触控模式：点哪指哪，双击右键")
+                ? "鼠标模式：拖动移动指针，轻点左键，双指轻点右键，长按后拖动可拖拽"
+                : "触控模式：点哪指哪，双指轻点右键")
 
             Button {
                 fullscreen = true
