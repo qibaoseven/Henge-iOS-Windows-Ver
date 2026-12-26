@@ -270,7 +270,8 @@ static void *diag_thread(void *unused) {
     }
     uint64_t last_hash = 0;
     int saved = 0;
-    for (int sec = 1; sec <= 900 && !atomic_load_explicit(&stop_requested, memory_order_relaxed); sec++) {
+    int same = 0;
+    for (int sec = 1; sec <= 3600 && !atomic_load_explicit(&stop_requested, memory_order_relaxed); sec++) {
         sleep(1);
         HvFbDisplay *fb = atomic_load_explicit(&display_fb, memory_order_acquire);
         uint64_t frames = fb ? hv_fb_metal_frames(fb) : 0;
@@ -291,15 +292,22 @@ static void *diag_thread(void *unused) {
             }
         }
         if (ok == 0)
-            fprintf(stderr, "winvm-diag[%3ds]: wall=%.0fs frames=%llu fb=%ux%u lit=%u hash=%llx\n", sec,
-                    vm_now() - vm_t0, (unsigned long long)frames, w, h, lit, (unsigned long long)hash);
+            fprintf(stderr, "winvm-diag[%3ds]: wall=%.0fs frames=%llu fb=%ux%u lit=%u hash=%llx pc0=%llx el%u\n", sec,
+                    vm_now() - vm_t0, (unsigned long long)frames, w, h, lit, (unsigned long long)hash,
+                    (unsigned long long)cpus[0].pc, cpus[0].el);
         else
             fprintf(stderr, "winvm-diag[%3ds]: wall=%.0fs frames=%llu fb=none\n", sec, vm_now() - vm_t0,
                     (unsigned long long)frames);
         fflush(stderr);
-        if (dir[0] && ok == 0 && lit && hash != last_hash && saved < 30) {
+        /* Same picture for half a minute: say so loudly, with where CPU 0 is. */
+        if (ok == 0 && hash == last_hash) same++;
+        else same = 0;
+        if (same > 0 && same % 30 == 0)
+            fprintf(stderr, "winvm-diag: STALL picture unchanged for %ds: pc0=%llx el%u frames=%llu\n", same,
+                    (unsigned long long)cpus[0].pc, cpus[0].el, (unsigned long long)frames);
+        if (dir[0] && ok == 0 && lit && hash != last_hash && saved < 120) {
             char path[1024];
-            snprintf(path, sizeof path, "%s/diag-%02d.png", dir, saved + 1);
+            snprintf(path, sizeof path, "%s/diag-%03d.png", dir, saved + 1);
             int pr = hv_fb_save_png(fb, path);
             fprintf(stderr, "winvm-diag: screenshot %s %s\n", path, pr == 0 ? "saved" : "FAILED");
             fflush(stderr);
