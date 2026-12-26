@@ -73,6 +73,26 @@ static int fail(char *err, size_t n, const char *msg) {
 }
 
 #if defined(_WIN32)
+#include <windows.h>
+static LONG CALLBACK win_veh(PEXCEPTION_POINTERS ep) {
+    DWORD code = ep->ExceptionRecord->ExceptionCode;
+    uint64_t rip = (uint64_t)ep->ContextRecord->Pc;
+    uint64_t rx = (uint64_t)(uintptr_t)m.jit.base;
+    uint64_t size = (uint64_t)m.jit.capacity * 4;
+    if (code == EXCEPTION_ACCESS_VIOLATION || code == EXCEPTION_ILLEGAL_INSTRUCTION ||
+        code == EXCEPTION_PRIV_INSTRUCTION || code == EXCEPTION_DATATYPE_MISALIGNMENT ||
+        code == EXCEPTION_SINGLE_STEP || code == STATUS_STACK_BUFFER_OVERRUN) {
+        fprintf(stderr, "winvm: VE %lx host_pc=%llx (rx=%llx %+lld) addr=%p sp=%llx lr=%llx x0=%llx x1=%llx\n",
+                (unsigned long)code, (unsigned long long)rip, (unsigned long long)rx,
+                (long long)(rip - rx), (void *)ep->ExceptionRecord->ExceptionInformation[1],
+                (unsigned long long)ep->ContextRecord->Sp, (unsigned long long)ep->ContextRecord->Lr,
+                (unsigned long long)ep->ContextRecord->X[0], (unsigned long long)ep->ContextRecord->X[1]);
+        for (int i = 0; i < ncpus; i++)
+            fprintf(stderr, "  cpu %d: guest_pc=%llx el=%u\n", i, (unsigned long long)cpus[i].pc, cpus[i].el);
+        fflush(stderr);
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
 static void on_ill(int sig) {
     fprintf(stderr, "winvm: signal %d\n", sig);
     for (int i = 0; i < ncpus; i++)
@@ -197,6 +217,7 @@ int hv_winvm_create(const HvWinVmConfig *c, char *err, size_t errlen) {
     vm_t0 = vm_now();
 
 #if defined(_WIN32)
+    AddVectoredExceptionHandler(1, win_veh);
     signal(SIGILL, on_ill);
     signal(SIGSEGV, on_ill);
 #else
