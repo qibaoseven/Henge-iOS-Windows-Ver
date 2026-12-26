@@ -256,8 +256,11 @@ int hv_winvm_create(const HvWinVmConfig *c, char *err, size_t errlen) {
 
 /* halowin-applevm bring-up aid (HV_DIAG=0 turns it off): once a second, what the
    guest paints into the framebuffer vs. how many frames actually reach the screen,
-   and a PNG of every new non-black picture (up to 30) into HV_DIAG_DIR (default:
-   the folder holding HV_PVG_TRACE_FILE, i.e. the app's Documents). */
+   plus a PNG of every new non-black picture into HV_DIAG_DIR (default: the folder
+   holding HV_PVG_TRACE_FILE, i.e. the app's Documents). The PNGs are a ring of 48
+   slots (diag-00.png .. diag-47.png, overwritten oldest-first) so that an animated
+   screen early on (the TianoCore spinner) cannot use up the budget and the final
+   picture is always kept; a picture unchanged for 30 s is also saved as diag-stall.png. */
 static void *diag_thread(void *unused) {
     (void)unused;
     char dir[768] = "";
@@ -302,14 +305,22 @@ static void *diag_thread(void *unused) {
         /* Same picture for half a minute: say so loudly, with where CPU 0 is. */
         if (ok == 0 && hash == last_hash) same++;
         else same = 0;
-        if (same > 0 && same % 30 == 0)
+        if (same > 0 && same % 30 == 0) {
             fprintf(stderr, "winvm-diag: STALL picture unchanged for %ds: pc0=%llx el%u frames=%llu\n", same,
                     (unsigned long long)cpus[0].pc, cpus[0].el, (unsigned long long)frames);
-        if (dir[0] && ok == 0 && lit && hash != last_hash && saved < 120) {
+            if (dir[0]) {
+                char path[1024];
+                snprintf(path, sizeof path, "%s/diag-stall.png", dir);
+                hv_fb_save_png(fb, path);
+            }
+        }
+        if (dir[0] && ok == 0 && lit && hash != last_hash) {
             char path[1024];
-            snprintf(path, sizeof path, "%s/diag-%03d.png", dir, saved + 1);
+            int slot = saved % 48;
+            snprintf(path, sizeof path, "%s/diag-%02d.png", dir, slot);
             int pr = hv_fb_save_png(fb, path);
-            fprintf(stderr, "winvm-diag: screenshot %s %s\n", path, pr == 0 ? "saved" : "FAILED");
+            fprintf(stderr, "winvm-diag: screenshot %s (wall=%.0fs slot=%d) %s\n", path, vm_now() - vm_t0, slot,
+                    pr == 0 ? "saved" : "FAILED");
             fflush(stderr);
             if (pr == 0) {
                 last_hash = hash;
