@@ -68,7 +68,6 @@ targets:
           - "$(inherited)"
           # AppleVM engine (make ios-lib -> build/ios/libwinvm.a) and what its network needs.
           - "-lwinvm"
-          - "-lffi"
           - "-lz"
           - "-lslirp"
           - "-lglib-2.0"
