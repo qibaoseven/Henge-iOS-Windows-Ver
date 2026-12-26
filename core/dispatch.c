@@ -304,6 +304,26 @@ static void *fast_resume(HvCpu *cpu) {
 
 /* Blocks call this through hv_helper_entry. Returns 1 to leave the block. */
 static uint64_t reg_hist[65536]; /* --stats: MRS/MSR/SYS by op0:op1:CRn:CRm:op2; reads low, writes high 32 bits */
+/* --stats: where the MRS helper is called from (pc of the MRS, lr of its caller), to find a guest's busy-wait loop */
+static struct { uint64_t pc, lr, n; } mrs_pc_hist[1024];
+static void mrs_pc_note(uint64_t pc, uint64_t lr) {
+    uint32_t h = (uint32_t)(((pc >> 2) ^ (lr >> 2)) * 2654435761u) & 1023;
+    for (int k = 0; k < 16; k++) {
+        uint32_t i = (h + k) & 1023;
+        if (mrs_pc_hist[i].n == 0) { mrs_pc_hist[i].pc = pc; mrs_pc_hist[i].lr = lr; mrs_pc_hist[i].n = 1; return; }
+        if (mrs_pc_hist[i].pc == pc && mrs_pc_hist[i].lr == lr) { mrs_pc_hist[i].n++; return; }
+    }
+}
+static void mrs_pc_print(double dt) {
+    for (int k = 0; k < 10; k++) {
+        uint32_t b = 0; uint64_t best = 0;
+        for (uint32_t i = 0; i < 1024; i++) if (mrs_pc_hist[i].n > best) best = mrs_pc_hist[i].n, b = i;
+        if (!best) break;
+        fprintf(stderr, "   mrs pc %llx lr %llx: %.0f/s\n", (unsigned long long)mrs_pc_hist[b].pc, (unsigned long long)mrs_pc_hist[b].lr, (double)best / dt);
+        mrs_pc_hist[b].n = 0;
+    }
+    memset(mrs_pc_hist, 0, sizeof mrs_pc_hist);
+}
 
 /* Could this TLBI (just done) change the mapping of pc's page? A page or range
    containing it, anything wider than one address space, or one address space's
@@ -362,6 +382,7 @@ static uint32_t helper(HvCpu *cpu, const HvHelperInfo *info_in) {
     if (info->op < 12 && cpu->m->stats_interval) cpu->m->stats.helper[info->op]++;
     if (cpu->m->stats_interval && (info->op == HV_OP_MRS || info->op == HV_OP_MSR || info->op == HV_OP_SYS))
         reg_hist[(info->insn >> 5) & 0xffff] += info->op == HV_OP_MRS ? 1 : 1ull << 32;
+    if (cpu->m->stats_interval && info->op == HV_OP_MRS) mrs_pc_note(info->pc, cpu->x[30]);
     switch (info->op) {
     case HV_OP_MEM:
         cpu->m->stat_slow_mem++;
@@ -742,6 +763,7 @@ static void print_stats(HvCpu *cpu, int force) {
         reg_hist[bi] = 0;
     }
     memset(reg_hist, 0, sizeof reg_hist);
+    mrs_pc_print(dt);
     last = *s;
     last_t = now;
     hv_fp_enter(cpu);
