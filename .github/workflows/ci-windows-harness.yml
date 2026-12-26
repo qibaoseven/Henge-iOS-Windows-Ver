@@ -137,23 +137,19 @@ jobs:
           stat -c '%n %s bytes' "$VM/disk.img" || { echo "::error::disk.img was not created"; exit 1; }
 
           export HV_DIAG_DIR="$DIAG"
-          export HV_STATS=10
+          export HV_STATS=1
           export HV_HZ=60
           export HV_FLUSH=1
           export HV_WFI_SPIN=0
           export HV_DISPLAY_HZ=60
           # debug run: USB/xHCI trace (quiet: CBW/CSW/IN lines kept, per-tick noise dropped)
-          export HV_XHCI_DB_POLL=1
-          export HV_XHCI_TRACE=1
-          export HV_XHCI_TRACE_QUIET=1
-          export HV_XHCI_TRACE_FILE="$T/xhci-trace.log"
 
           export PATH="$RT/llvm-mingw/bin:$PATH"
           set +e
           ./Henge/build/win/winvm.exe --code "$VM/code.fd" --vars "$VM/vars.fd" \
             --disk "$VM/disk.img" \
             --cd0 "$(cygpath -m "$GITHUB_WORKSPACE/assets/pe.iso")" --cd2 "$VM/drivers.iso" \
-            --cpus 4 --ram "$RAM_MB" --no-net --stats 10 --log 1 \
+            --cpus 4 --ram "$RAM_MB" --no-net --stats 1 --log 1 \
             --timeout "$TIMEOUT_SEC" \
             > "$RT/ci/run.log" 2>&1
           RC=$?
