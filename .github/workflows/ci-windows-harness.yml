@@ -206,6 +206,7 @@ jobs:
             NEW=$(ls -t "$RT"/diag/diag-[0-9]*.png 2>/dev/null | head -1 || true)
             [ -n "$NEW" ] && cp "$NEW" "$D/latest-shot.bmp" || true
           fi
+          { echo "== vm dir"; ls -la "$RT/vm" 2>/dev/null || true; } >> "$D/run.log" 2>&1 || true
           # resolve any winvm.exe+offset addresses a crash handler printed
           EXE="$(cygpath -u "$GITHUB_WORKSPACE")/Henge/build/win/winvm.exe"
           if grep -aq 'winvm.exe+' "$D/run.log" && [ -f "$EXE" ]; then

@@ -1,6 +1,10 @@
 /* Force-included (-include) into every Windows TU: POSIX file calls the engine
    uses that the MSVC runtime spells differently (implemented in host/win_stubs.c). */
 #pragma once
+/* 24 GB disk images: mingw's 32-bit off_t makes fstat() fail with EOVERFLOW on them. */
+#ifndef _FILE_OFFSET_BITS
+#define _FILE_OFFSET_BITS 64
+#endif
 #include <stddef.h>
 #include <sys/types.h>
 #include <io.h>

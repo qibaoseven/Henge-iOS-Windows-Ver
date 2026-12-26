@@ -8,6 +8,7 @@
 #include <pthread/qos.h>
 #include <signal.h>
 #include <stdatomic.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -247,8 +248,10 @@ int hv_winvm_create(const HvWinVmConfig *c, char *err, size_t errlen) {
 
     HvDisk *d0_ptr = NULL, *d1_ptr = NULL;
     if (c->disk0 && *c->disk0) {
-        if (hv_disk_open(&disk0, c->disk0, 0, 0) != 0)
+        if (hv_disk_open(&disk0, c->disk0, 0, 0) != 0) {
+            fprintf(stderr, "winvm: primary disk open failed: path=%s errno=%d\n", c->disk0, errno);
             return fail(err, errlen, "Cannot open primary NVMe disk image.");
+        }
         d0_ptr = &disk0;
     }
     if (c->disk1 && *c->disk1) {
