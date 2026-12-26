@@ -492,9 +492,29 @@ static void on_ill(int sig, siginfo_t *info, void *ctx) {
     if (sig == SIGILL || in_rx) {
         fprintf(stderr, "winvm: signal %d in JIT: host_pc=%llx (rx=%llx +%lld) addr=%p\n",
                 sig, (unsigned long long)pc, (unsigned long long)rx, (long long)(pc - rx), info->si_addr);
+        long me = (long)mach_thread_self();
         for (int i = 0; i < ncpus; i++) {
-            fprintf(stderr, "  cpu %d: guest_pc=%llx el=%u sctlr=%llx\n",
-                    i, (unsigned long long)cpus[i].pc, cpus[i].el, (unsigned long long)cpus[i].sctlr_el1);
+            HvCpu *c = &cpus[i];
+            int faulting = c->pc_state && (long)c->pc_state->thread == me;
+            fprintf(stderr, "  cpu %d%s: guest_pc=%llx el=%u sctlr=%llx daif=%llx sp=%llx x0=%llx x1=%llx x2=%llx x3=%llx x29=%llx x30=%llx\n",
+                    i, faulting ? " (this thread)" : "", (unsigned long long)c->pc, c->el,
+                    (unsigned long long)c->sctlr_el1, (unsigned long long)c->daif, (unsigned long long)c->sp,
+                    (unsigned long long)c->x[0], (unsigned long long)c->x[1], (unsigned long long)c->x[2],
+                    (unsigned long long)c->x[3], (unsigned long long)c->x[29], (unsigned long long)c->x[30]);
+            if (!faulting) continue;
+            /* The guest instruction stream at the block's VA, so the fault can be matched to what it did. */
+            for (int k = -2; k < 8; k++) {
+                uint64_t va = c->pc + 4ll * k;
+                uint32_t w = 0;
+                int ok = guest_read(c, va, &w, 4, HV_ACC_EXEC);
+                fprintf(stderr, "    %s%llx: %s%08x\n", k < 0 ? "-" : k > 0 ? "+" : "", (unsigned long long)va,
+                        ok ? "" : "unreadable ", ok ? w : 0);
+            }
+            /* What it was touching: the registers that could hold a base or a value. */
+            for (int r = 4; r < 30; r += 4)
+                fprintf(stderr, "    x%d %llx x%d %llx x%d %llx x%d %llx\n", r, (unsigned long long)c->x[r],
+                        r + 1, (unsigned long long)c->x[r + 1], r + 2, (unsigned long long)c->x[r + 2],
+                        r + 3, (unsigned long long)c->x[r + 3]);
         }
         fflush(stderr);
     }

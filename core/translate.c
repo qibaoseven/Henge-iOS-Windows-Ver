@@ -955,7 +955,7 @@ static void translate_mem(Emit *e, uint32_t insn, uint64_t pc) {
     }
     static int c_excl = -1; /* HV_C_EXCL: keep every exclusive on the C path (debugging) */
     if (c_excl < 0) c_excl = getenv("HV_C_EXCL") != NULL;
-    if (op.kind == HV_MEM_EXCL && op.bytes == 1u << op.size && !e->slow_mem && !c_excl) {
+    if (0 && op.kind == HV_MEM_EXCL && op.bytes == 1u << op.size && !e->slow_mem && !c_excl) { /* excl: through the helper for now */
         translate_excl(e, insn, pc);
         return;
     }
@@ -964,7 +964,11 @@ static void translate_mem(Emit *e, uint32_t insn, uint64_t pc) {
        thousands a second, and each took the helper. */
     int casp = op.kind == HV_MEM_CASP;
     if (casp && (is_stolen(op.rs) || is_stolen(op.rs + 1) || is_stolen(op.rt) || is_stolen((op.rt + 1) & 31))) casp = -1;
-    if (e->slow_mem || op.kind == HV_MEM_EXCL || casp < 0) {
+    /* Everything that needs a natural address alignment (exclusive, CAS, LSE
+       atomics, ordered): the helper does it in C. The fast path's alignment
+       check was wrong (never matched a non-zero offset), and a host atomic on
+       an unaligned address is a SIGBUS here, so keep this class off the JIT. */
+    if (e->slow_mem || op.kind == HV_MEM_EXCL || op.align || casp < 0) {
         put_helper(e, pc, insn, HV_OP_MEM);
         return;
     }
@@ -1076,7 +1080,7 @@ static void translate_mem(Emit *e, uint32_t insn, uint64_t pc) {
            zero only if same page and aligned */
         uint32_t k = __builtin_ctz(op.bytes);
         put(e, 0xd1000000u | HV_TLB_ADJ << 10 | U << 5 | U); /* sub U, U, #ADJ */
-        put(e, 0x92400000u | 50u << 16 | (49u + k) << 10 | U << 5 | U);
+        put(e, 0x92400000u | 1u << 22 | (uint32_t)(k - 1) << 10 | U << 5 | U); /* and U, U, #(1<<k)-1 */
     } else {
         if (op.bytes > HV_TLB_ADJ + 1) put_add_imm(e, U, U, op.bytes - 1 - HV_TLB_ADJ);
         put(e, UBFM_X(U, U, HV_TLB_PAGE_BITS, 63));
