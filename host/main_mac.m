@@ -488,6 +488,9 @@ static void usage(const char *prog) {
     fprintf(stderr,
             "usage: %s --code <code.fd> --vars <vars.fd> [options]\n"
             "  --disk <img|hvsparse>     Primary NVMe disk image (read/write)\n"
+            "  --cd0 <iso>               USB CD-ROM tray 1 (e.g. the WinPE ISO)\n"
+            "  --cd1 <iso>               USB CD-ROM tray 2 (payload ISO)\n"
+            "  --cd2 <iso>               USB CD-ROM tray 3 (drivers ISO)\n"
             "  --disk1 <img|dmg>         Secondary/installer NVMe image (read-only)\n"
             "  --cpus <N>                Number of vCPUs (default: 4)\n"
             "  --ram <MB>                Guest RAM in MB (default: 4096)\n"
@@ -527,6 +530,9 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--vars"))         cfg.vars_fd = argv[++i];
         else if (!strcmp(argv[i], "--disk"))         cfg.disk0 = argv[++i];
         else if (!strcmp(argv[i], "--disk1"))        cfg.disk1 = argv[++i];
+        else if (!strcmp(argv[i], "--cd0"))          cfg.cd0 = argv[++i];
+        else if (!strcmp(argv[i], "--cd1"))          cfg.cd1 = argv[++i];
+        else if (!strcmp(argv[i], "--cd2"))          cfg.cd2 = argv[++i];
         else if (!strcmp(argv[i], "--cpus"))         cfg.ncpus = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--ram"))          cfg.ram_mb = strtoull(argv[++i], NULL, 0);
         else if (!strcmp(argv[i], "--share"))        cfg.share_dir = argv[++i];

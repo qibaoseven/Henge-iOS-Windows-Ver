@@ -1,0 +1,192 @@
+# .github/workflows/ci-macos-harness.yml
+# Headless macOS harness for the HaloWin AppleVM engine (branch ci-macos-harness).
+#
+# GitHub's macos-26 runners are Apple Silicon (arm64), the one thing the
+# Linux sandbox lacks: the engine is an ARM64->ARM64 JIT, so a host build of
+# the very same core/ + devices/ + host/winvm.c runs natively here. This job
+# builds build/winvm (main_mac.m --headless), boots the WinPE ISO with the
+# bundled firmware, and publishes the full diag log to the ci-macos-logs
+# branch so the run can be analysed without an iPad.
+#
+# Does NOT build the IPA: pushes to ci-macos-harness only run this job, and
+# the logs branch is never a push trigger.
+
+name: CI macOS harness (HaloWin AppleVM)
+
+on:
+  push:
+    branches: [ci-macos-harness]
+  workflow_dispatch:
+    inputs:
+      ram_mb:
+        description: "Guest RAM in MB"
+        default: "4096"
+      timeout_sec:
+        description: "Harness wall-clock limit (seconds)"
+        default: "660"
+      extra_args:
+        description: "Extra winvm CLI args"
+        default: ""
+
+concurrency:
+  group: ci-macos-harness
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  PE_ISO_URL: https://aka.doubaocdn.com/s/XQMlDFkraG
+  PE_ISO_MD5: 79487283adeef50af70bbb138d3d608c
+
+jobs:
+  harness:
+    runs-on: macos-26
+    timeout-minutes: 90
+
+    steps:
+      - name: Runner facts
+        run: |
+          uname -m
+          sw_vers
+          sysctl -n hw.ncpu hw.memsize
+          df -h / "$RUNNER_TEMP"
+          test "$(uname -m)" = arm64 || { echo "::error::runner is not arm64"; exit 1; }
+
+      - name: Check out Henge (this branch)
+        uses: actions/checkout@v4
+        with:
+          path: Henge
+
+      - name: Install libslirp
+        run: brew install libslirp pkg-config
+
+      - name: Build the macOS host binary (build/winvm)
+        working-directory: Henge
+        run: |
+          set -x
+          pkg-config --cflags --libs slirp
+          make -j3 build/winvm
+          ls -l build/winvm
+          file build/winvm
+
+      - name: Cache the WinPE ISO
+        id: iso-cache
+        uses: actions/cache@v4
+        with:
+          path: assets/pe.iso
+          key: pe-iso-${{ env.PE_ISO_MD5 }}
+
+      - name: Fetch the WinPE ISO
+        if: steps.iso-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euxo pipefail
+          mkdir -p assets
+          curl -fL --retry 5 --retry-delay 3 -o assets/pe.iso "$PE_ISO_URL"
+          ls -l assets/pe.iso
+
+      - name: Verify the WinPE ISO
+        run: |
+          set -euxo pipefail
+          test "$(stat -f %z assets/pe.iso)" = 474615808
+          test "$(md5 -q assets/pe.iso)" = "$PE_ISO_MD5"
+          echo "iso ok"
+
+      - name: Run the harness (headless)
+        id: run
+        env:
+          RAM_MB: ${{ inputs.ram_mb || '4096' }}
+          TIMEOUT_SEC: ${{ inputs.timeout_sec || '660' }}
+          EXTRA_ARGS: ${{ inputs.extra_args || '' }}
+        run: |
+          set -u
+          VM="$RUNNER_TEMP/vm"
+          DIAG="$RUNNER_TEMP/diag"
+          mkdir -p "$VM" "$DIAG"
+          cp Henge/ios/Henge/Resources/code.fd "$VM/code.fd"
+          cp Henge/ios/Henge/Resources/vars.fd "$VM/vars.fd"
+          cp Henge/ios/Henge/Resources/drivers.iso "$VM/drivers.iso"
+          # 24 GB sparse scratch disk, like the iPad's disk.img (blank: the firmware
+          # then boots from the CD-ROM trays only).
+          mkfile -n 24g "$VM/disk.img" 2>/dev/null || truncate -s 24G "$VM/disk.img"
+
+          export HV_JIT_SPLIT=1
+          export HV_DIAG_DIR="$DIAG"
+          export HV_STATS=10
+          export HV_HZ=60
+          export HV_FLUSH=2
+          export HV_WFI_SPIN=0
+          export HV_DISPLAY_HZ=60
+
+          set +e
+          ./Henge/build/winvm --headless \
+            --code "$VM/code.fd" --vars "$VM/vars.fd" \
+            --disk "$VM/disk.img" \
+            --cd0 "$RUNNER_TEMP/pe.iso" \
+            --cd2 "$VM/drivers.iso" \
+            --cpus 4 --ram "$RAM_MB" --no-net \
+            --stats 10 --log 1 \
+            --timeout "$TIMEOUT_SEC" \
+            --screenshot "$DIAG/final.png" \
+            $EXTRA_ARGS \
+            > "$RUNNER_TEMP/run.log" 2>&1
+          RC=$?
+          set -e
+          echo "winvm exit=$RC" | tee -a "$RUNNER_TEMP/run.log"
+          echo "winvm_rc=$RC" >> "$GITHUB_ENV"
+          ls -la "$DIAG" | head -30
+          tail -30 "$RUNNER_TEMP/run.log" || true
+
+      - name: Publish logs to ci-macos-logs branch
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          OUT="$RUNNER_TEMP/ci-logs"
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf "$OUT"
+          if ! git clone -q --depth 1 --branch ci-macos-logs "$REMOTE" "$OUT" 2>/dev/null; then
+            mkdir -p "$OUT"
+            git -C "$OUT" init -q
+            git -C "$OUT" remote add origin "$REMOTE"
+            git -C "$OUT" checkout -q --orphan ci-macos-logs
+          fi
+          cd "$OUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Keep the last few runs for comparison.
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name 'run-*' -exec rm -rf {} +
+          ls -d run-* 2>/dev/null | sort -r | tail -n +3 | xargs -r rm -rf
+
+          D="run-${GITHUB_RUN_NUMBER}"
+          mkdir -p "$D"
+          {
+            echo "commit=${GITHUB_SHA}"
+            echo "ref=${GITHUB_REF_NAME}"
+            echo "run_id=${GITHUB_RUN_ID}"
+            echo "run_number=${GITHUB_RUN_NUMBER}"
+            echo "time_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "job_status=${{ job.status }}"
+            echo "winvm_rc=${winvm_rc:-none}"
+          } > "$D/STATUS"
+          cp "$RUNNER_TEMP/run.log" "$D/run.log" || true
+          if [ -d "$RUNNER_TEMP/diag" ]; then
+            cp "$RUNNER_TEMP/diag/final.png" "$D/" 2>/dev/null || true
+            cp "$RUNNER_TEMP/diag/diag-stall.png" "$D/" 2>/dev/null || true
+          fi
+          # Newest screenshot only: the ring of 48 is too heavy for git.
+          if [ -d "$RUNNER_TEMP/diag" ]; then
+            NEW=$(ls -t "$RUNNER_TEMP"/diag/diag-[0-9]*.png 2>/dev/null | head -1 || true)
+            [ -n "$NEW" ] && cp "$NEW" "$D/latest-shot.png" || true
+          fi
+          du -sh "$D" || true
+          git add -A
+          git commit -q -m "ci: macOS harness run ${GITHUB_RUN_NUMBER} for ${GITHUB_SHA:0:8} [skip ci]" || true
+          for attempt in 1 2 3; do
+            if git push -q origin HEAD:ci-macos-logs; then exit 0; fi
+            echo "push attempt $attempt failed; rebasing"
+            git pull -q --rebase --depth 1 origin ci-macos-logs || git rebase --abort || true
+          done
+          exit 1

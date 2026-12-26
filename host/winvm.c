@@ -301,6 +301,16 @@ static void *diag_thread(void *unused) {
         else
             fprintf(stderr, "winvm-diag[%3ds]: wall=%.0fs frames=%llu fb=none\n", sec, vm_now() - vm_t0,
                     (unsigned long long)frames);
+        /* Every vCPU's pc once a second: the STALL line below only fires when the
+           picture is frozen, and an animated spinner hides where the other CPUs are. */
+        if (ok == 0) {
+            char cbus[256] = "";
+            size_t cbl = 0;
+            for (int ci = 0; ci < ncpus && cbl + 32 < sizeof cbus; ci++)
+                cbl += (size_t)snprintf(cbus + cbl, sizeof cbus - cbl, " c%d=%llx/el%u", ci,
+                                        (unsigned long long)cpus[ci].pc, cpus[ci].el);
+            fprintf(stderr, "winvm-cpu[%3ds]:%s\n", sec, cbus);
+        }
         fflush(stderr);
         /* One line a second of what the block devices are being asked for, so a
            long boot screen can be told apart: "slow disk" vs "just waiting". */
