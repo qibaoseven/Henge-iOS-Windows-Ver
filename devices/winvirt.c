@@ -216,9 +216,10 @@ int hv_winvirt_create(HvWinVirt *b, HvMachine *m, HvCpu *cpu, int ncpus, uint64_
         uint32_t gw = 1210, gh = 834;
         const char *gs = getenv("HV_GPU_SIZE");
         if (gs) sscanf(gs, "%ux%u", &gw, &gh);
-        if (getenv("HV_GPU3D_HALO")) {
-            /* HaloWin's own 3D stack (pluggable HvGpuRenderer, VIRGL=1 / libvirglrenderer),
-               kept side by side with AppleVM's virtio_gpu3d so the two can be compared. */
+        if (!getenv("HV_GPU_APPLEVM")) {
+            /* Default: HaloWin's own graphics stack (halo3d/, the virtio-gpu + pluggable
+               HvGpuRenderer that drives the screen fine on main). AppleVM's virtio_gpu3d is
+               still compiled in: HV_GPU_APPLEVM=1 selects it for A/B comparison. */
             HvVirtioGpuHalo *h = hv_virtio_gpu_halo_create(m, b->pcie, b->fb);
             if (h) {
                 hv_virtio_gpu_halo_set_preferred(h, gw, gh);
