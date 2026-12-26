@@ -1,0 +1,48 @@
+mkdir -p build
+clang -fobjc-arc -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -c host/main_mac.m -o build/main_mac.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c core/classify.c -o build/classify.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c core/operands.c -o build/operands.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c core/translate.c -o build/translate.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c core/dispatch.c -o build/dispatch.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -mgeneral-regs-only -c core/mmu.c -o build/mmu.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c core/memop.c -o build/memop.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c core/exception.c -o build/exception.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c core/sysreg.c -o build/sysreg.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c core/machine.c -o build/machine.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c host/jit_region.c -o build/jit_region.o
+clang -c host/enter.S -o build/enter.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c host/disk.c -o build/disk.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/acpi.c -o build/acpi.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/fb_display.c -o build/fb_display.o
+clang -fobjc-arc -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -c devices/fb_metal.m -o build/fb_metal.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/fdt.c -o build/fdt.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/fw_cfg.c -o build/fw_cfg.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/gicv3.c -o build/gicv3.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/hda.c -o build/hda.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/nvme.c -o build/nvme.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/pcie.c -o build/pcie.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/pflash.c -o build/pflash.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/pl011.c -o build/pl011.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/pl031.c -o build/pl031.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/pl061.c -o build/pl061.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/timer.c -o build/timer.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/virtio.c -o build/virtio.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/virtio_blk.c -o build/virtio_blk.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/virtio_input.c -o build/virtio_input.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/virtio_net.c -o build/virtio_net.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/virtio_snd.c -o build/virtio_snd.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/virtio_gpu.c -o build/virtio_gpu.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/virtio_gpu3d.c -o build/virtio_gpu3d.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/winvirt.c -o build/winvirt.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/xhci.c -o build/xhci.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/usb_storage.c -o build/usb_storage.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/xhci_trace.c -o build/xhci_trace.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/halo3d/virtio_gpu.c -o build/halo3d/virtio_gpu.o
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/halo3d/gpu_renderer.c -o build/halo3d/gpu_renderer.o
+error: unable to open output file 'build/halo3d/virtio_gpu.o': 'No such file or directory'
+1 error generated.
+make: *** [build/halo3d/virtio_gpu.o] Error 1
+make: *** Waiting for unfinished jobs....
+error: unable to open output file 'build/halo3d/gpu_renderer.o': 'No such file or directory'
+1 error generated.
+make: *** [build/halo3d/gpu_renderer.o] Error 1
