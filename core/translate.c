@@ -1512,11 +1512,24 @@ static int translate_msr_inline(Emit *e, uint32_t insn, uint64_t pc) {
    counter register the commpage names plus the commpage's offset, read the way
    libsystem does. EL0 reads check CNTKCTL_EL1's enables and trap through the
    helper when they are off. */
+/* The commpage is an Apple-host thing (it tells which counter the host kernel
+   exposes to EL0). A non-Apple host (the CI harness) has no such page, so reading
+   it faults: there, type is 0 and every counter read takes the helper path. */
+#if defined(__APPLE__)
 #define COMMPAGE_TIMEBASE_OFFSET 0xfffffc088ull
 #define COMMPAGE_TIMEBASE_TYPE   0xfffffc090ull
-static int translate_counter(Emit *e, uint32_t insn, uint64_t pc, int physical) {
+static int timebase_type(void) {
     static int type = -1;
     if (type < 0) type = *(volatile uint8_t *)(uintptr_t)COMMPAGE_TIMEBASE_TYPE;
+    return type;
+}
+#else
+#define COMMPAGE_TIMEBASE_OFFSET 0ull
+#define COMMPAGE_TIMEBASE_TYPE   0ull
+static int timebase_type(void) { return 0; }
+#endif
+static int translate_counter(Emit *e, uint32_t insn, uint64_t pc, int physical) {
+    int type = timebase_type();
     if (type == 0) return 0; /* the kernel's own path: leave it to the helper */
     int rt = insn & 0x1f;
     if (rt == 31) return 1;
@@ -1557,8 +1570,7 @@ static int translate_sysreg_inline(Emit *e, uint32_t insn, uint64_t pc) {
         /* Scale the 24 MHz mach_absolute_time counter, not raw CNTVCT_EL0: on
            newer chips (M4/M5, A17+) CNTVCT_EL0 runs at 1 GHz and Windows would
            calibrate a 128 GHz CPU. Same register choice as translate_counter. */
-        static int type = -1;
-        if (type < 0) type = *(volatile uint8_t *)(uintptr_t)COMMPAGE_TIMEBASE_TYPE;
+        int type = timebase_type();
         if (type == 0) return 0; /* helper: mach_absolute_time() * 192 */
         int r = is_stolen(rt) ? 15 : rt;
         if (type == 1) put(e, 0xd5033fdfu);                       /* isb */

@@ -200,6 +200,17 @@ jobs:
             NEW=$(ls -t "$RT"/diag/diag-[0-9]*.png 2>/dev/null | head -1 || true)
             [ -n "$NEW" ] && cp "$NEW" "$D/latest-shot.bmp" || true
           fi
+          # resolve any winvm.exe+offset addresses a crash handler printed
+          EXE="$(cygpath -u "$GITHUB_WORKSPACE")/Henge/build/win/winvm.exe"
+          if grep -aq 'winvm.exe+' "$D/run.log" && [ -f "$EXE" ]; then
+            {
+              echo "== symbols"
+              for off in $(grep -ao 'winvm.exe+[0-9a-f]\+' "$D/run.log" | cut -d+ -f2 | sort -u); do
+                echo "--- winvm.exe+$off"
+                "$RT/llvm-mingw/bin/llvm-symbolizer" --obj="$EXE" "0x$off" 2>&1 | head -8 || true
+              done
+            } >> "$D/run.log" 2>&1 || true
+          fi
           du -sh "$D" || true
           git add -A
           git commit -q -m "ci: Windows arm64 harness run ${GITHUB_RUN_NUMBER} for ${GITHUB_SHA:0:8} [skip ci]" || true
