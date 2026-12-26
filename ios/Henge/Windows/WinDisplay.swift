@@ -59,6 +59,7 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
     /// character to delete, so an empty field would swallow every backspace. Keep one
     /// zero-width space in the field as a deletable sentinel.
     private static let sentinel = "\u{200B}"
+    private static var dbgTouch = 0
 
     override var canBecomeFirstResponder: Bool { true }
 
@@ -188,7 +189,10 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
         cancelLongPress()
         guard let t = touches.first else { return }
         let loc = t.location(in: self)
-        print("[win] touch down at \(Int(loc.x)),\(Int(loc.y)) of \(Int(bounds.width))x\(Int(bounds.height)) mouseMode=\(WinEngine.shared.mouseMode) display=\(Int(WinEngine.shared.displaySize.width))x\(Int(WinEngine.shared.displaySize.height))")
+        if WinDisplayUIView.dbgTouch < 12 {
+            WinDisplayUIView.dbgTouch += 1
+            print("[win] touch down at \(Int(loc.x)),\(Int(loc.y)) of \(Int(bounds.width))x\(Int(bounds.height)) mouseMode=\(WinEngine.shared.mouseMode) display=\(Int(WinEngine.shared.displaySize.width))x\(Int(WinEngine.shared.displaySize.height))")
+        }
 
         let down = activeTouches(event)
         if down.count >= 2 {

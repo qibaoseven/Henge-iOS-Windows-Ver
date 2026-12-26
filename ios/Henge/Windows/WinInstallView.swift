@@ -154,7 +154,9 @@ struct WinInstallView: View {
             Button {
                 engine.setMouseMode(!engine.mouseMode)
             } label: {
-                Image(systemName: engine.mouseMode ? "computermouse.fill" : "hand.point.up.left")
+                Label(engine.mouseMode ? "鼠标" : "触控",
+                      systemImage: engine.mouseMode ? "computermouse.fill" : "hand.point.up.left")
+                    .labelStyle(.titleAndIcon)
             }
             .buttonStyle(.bordered)
             .controlSize(.large)

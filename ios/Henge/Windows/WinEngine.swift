@@ -21,11 +21,12 @@ final class WinEngine: ObservableObject {
     /// False: 触控, the tablet is wherever the finger is. True: 鼠标, dragging
     /// moves Windows' pointer relative to where it is and a tap clicks -- for
     /// people who would rather push a mouse around than poke at the glass.
-    /// Kept across launches; the guest only has the one absolute tablet, so in
-    /// mouse mode the App tracks the pointer itself and drives the tablet with it.
-    @Published var mouseMode: Bool = false {
-        didSet { UserDefaults.standard.set(mouseMode, forKey: WinEngine.mouseModeKey) }
-    }
+    /// Deliberately NOT persisted: the guest only has the one absolute tablet,
+    /// so in mouse mode the App tracks the pointer itself and drives the tablet
+    /// with it. Remembering 鼠标 across launches made the next session come up
+    /// with taps no longer landing where the finger is -- indistinguishable
+    /// from touch input being broken. Every launch starts in 触控.
+    @Published var mouseMode: Bool = false
     static let mouseModeKey = "henge.win.mouseMode"
     /// Where Windows' pointer is while mouse mode drives it, in guest-frame 0...1.
     private var cursor = CGPoint(x: 0.5, y: 0.5)
@@ -35,7 +36,7 @@ final class WinEngine: ObservableObject {
     private var attachedLayer: CAMetalLayer?
 
     private init() {
-        mouseMode = UserDefaults.standard.bool(forKey: WinEngine.mouseModeKey)
+        UserDefaults.standard.removeObject(forKey: WinEngine.mouseModeKey)
     }
 
     /// Switch between 触控 and 鼠标 mode. Turning 鼠标 on parks Windows' pointer
@@ -169,7 +170,7 @@ final class WinEngine: ObservableObject {
     private func poll() {
         frames = henge_winvm_display_frames()
         usbPollCount += 1
-        if usbPollCount % 15 == 1 {
+        if usbPollCount <= 8 {
             var kr: Int32 = 0, tr: Int32 = 0
             var delivered: UInt64 = 0
             henge_winvm_usb_stats(&kr, &tr, &delivered)
