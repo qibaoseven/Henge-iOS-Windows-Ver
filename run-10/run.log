@@ -1,6 +1,0 @@
-winvm: failed to create VM: Cannot open primary NVMe disk image.
-winvm exit=1
-	ntdll.dll => /c/Windows/SYSTEM32/ntdll.dll (0x7ffc0b6c0000)
-	KERNEL32.DLL => /c/Windows/System32/KERNEL32.DLL (0x7ffc07a00000)
-	KERNELBASE.dll => /c/Windows/System32/KERNELBASE.dll (0x7ffc06ae0000)
-	ucrtbase.dll => /c/Windows/System32/ucrtbase.dll (0x7ffc068b0000)
