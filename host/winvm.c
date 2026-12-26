@@ -82,6 +82,22 @@ static LONG CALLBACK win_veh(PEXCEPTION_POINTERS ep) {
     if (code == EXCEPTION_ACCESS_VIOLATION || code == EXCEPTION_ILLEGAL_INSTRUCTION ||
         code == EXCEPTION_PRIV_INSTRUCTION || code == EXCEPTION_DATATYPE_MISALIGNMENT ||
         code == EXCEPTION_SINGLE_STEP || code == STATUS_STACK_BUFFER_OVERRUN) {
+        char mod[MAX_PATH] = "?"; const char *base = mod;
+        HMODULE hm = NULL;
+        if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                               (const char *)(uintptr_t)rip, &hm) && hm) {
+            GetModuleFileNameA(hm, mod, sizeof mod);
+            base = strrchr(mod, '\\'); base = base ? base + 1 : mod;
+        }
+        fprintf(stderr, "winvm: VE %s+%llx x18=%llx x19=%llx x20=%llx x29=%llx\n", base,
+                (unsigned long long)(rip - (uint64_t)(uintptr_t)hm),
+                (unsigned long long)ep->ContextRecord->X[18], (unsigned long long)ep->ContextRecord->X[19],
+                (unsigned long long)ep->ContextRecord->X[20], (unsigned long long)ep->ContextRecord->Fp);
+        if (rip >= rx && rip < rx + size) {
+            uint32_t *w = (uint32_t *)(uintptr_t)(rip - 16);
+            fprintf(stderr, "winvm: jit around pc: %08x %08x %08x %08x [%08x] %08x %08x %08x\n",
+                    w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]);
+        }
         fprintf(stderr, "winvm: VE %lx host_pc=%llx (rx=%llx %+lld) addr=%p sp=%llx lr=%llx x0=%llx x1=%llx\n",
                 (unsigned long)code, (unsigned long long)rip, (unsigned long long)rx,
                 (long long)(rip - rx), (void *)ep->ExceptionRecord->ExceptionInformation[1],
