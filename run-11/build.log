@@ -37,18 +37,18 @@ clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c 
 clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/usb_storage.c -o build/usb_storage.o
 clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/xhci_trace.c -o build/xhci_trace.o
 clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/halo3d/virtio_gpu.c -o build/halo3d/virtio_gpu.o
-clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/halo3d/gpu_renderer.c -o build/halo3d/gpu_renderer.o
 devices/halo3d/virtio_gpu.c:785:13: warning: misleading indentation; statement is not part of the previous 'if' [-Wmisleading-indentation]
   785 |             (void)fourcc;
       |             ^
 devices/halo3d/virtio_gpu.c:782:9: note: previous statement is here
   782 |         if (g->fb)
       |         ^
+clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/halo3d/gpu_renderer.c -o build/halo3d/gpu_renderer.o
 clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c devices/halo3d/gpu_renderer_virgl.c -o build/halo3d/gpu_renderer_virgl.o
 clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c host/winvm.c -o build/winvm.o
+1 warning generated.
 clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -I/opt/homebrew/Cellar/libslirp/4.9.8/include/slirp -I/opt/homebrew/Cellar/glib/2.90.2/include/glib-2.0 -I/opt/homebrew/Cellar/glib/2.90.2/lib/glib-2.0/include -I/opt/homebrew/opt/gettext/include -I/opt/homebrew/Cellar/pcre2/10.49/include -c host/net_slirp.c -o build/net_slirp.o
 clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c host/share.c -o build/share.o
-1 warning generated.
 clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c host/audio_mac.c -o build/audio_mac.o
 clang -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -c host/hvsparse.c -o build/hvsparse.o
 clang build/main_mac.o build/classify.o build/operands.o build/translate.o build/dispatch.o build/mmu.o build/memop.o build/exception.o build/sysreg.o build/machine.o build/jit_region.o build/enter.o build/disk.o build/acpi.o build/fb_display.o build/fb_metal.o build/fdt.o build/fw_cfg.o build/gicv3.o build/hda.o build/nvme.o build/pcie.o build/pflash.o build/pl011.o build/pl031.o build/pl061.o build/timer.o build/virtio.o build/virtio_blk.o build/virtio_input.o build/virtio_net.o build/virtio_snd.o build/virtio_gpu.o build/virtio_gpu3d.o build/winvirt.o build/xhci.o build/usb_storage.o build/xhci_trace.o build/halo3d/virtio_gpu.o build/halo3d/gpu_renderer.o build/halo3d/gpu_renderer_virgl.o build/winvm.o build/net_slirp.o build/share.o build/audio_mac.o build/hvsparse.o -L/opt/homebrew/Cellar/libslirp/4.9.8/lib -lslirp -L/opt/homebrew/Cellar/glib/2.90.2/lib -lglib-2.0 -L/opt/homebrew/opt/gettext/lib -lintl -framework Cocoa -framework Foundation -framework QuartzCore -framework Metal -framework CoreGraphics -framework ImageIO -framework UniformTypeIdentifiers -framework AudioToolbox  -o build/winvm
