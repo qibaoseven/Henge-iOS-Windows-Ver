@@ -40,6 +40,13 @@ static _Atomic(HvFbDisplay *) display_fb;
 
 static void (*exit_cb)(int reason);
 
+static double vm_t0;
+static double vm_now(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
+}
+
 int hv_winvm_share_up(void) { return share_on; }
 HvMachine *hv_winvm_machine(void) { return &m; }
 HvWinVirt *hv_winvm_board(void) { return &board; }
@@ -173,6 +180,7 @@ int hv_winvm_create(const HvWinVmConfig *c, char *err, size_t errlen) {
         return fail(err, errlen, "UEFI firmware (code.fd) and NVRAM (vars.fd) are required.");
 
     atomic_store(&stop_requested, 0);
+    vm_t0 = vm_now();
 
     struct sigaction ill = {.sa_flags = SA_SIGINFO | SA_ONSTACK};
     ill.sa_sigaction = on_ill;
@@ -244,6 +252,64 @@ int hv_winvm_create(const HvWinVmConfig *c, char *err, size_t errlen) {
     os_unfair_lock_unlock(&display_lock);
 
     return 0;
+}
+
+/* halowin-applevm bring-up aid (HV_DIAG=0 turns it off): once a second, what the
+   guest paints into the framebuffer vs. how many frames actually reach the screen,
+   and a PNG of every new non-black picture (up to 30) into HV_DIAG_DIR (default:
+   the folder holding HV_PVG_TRACE_FILE, i.e. the app's Documents). */
+static void *diag_thread(void *unused) {
+    (void)unused;
+    char dir[768] = "";
+    const char *d = getenv("HV_DIAG_DIR");
+    if (d && *d) snprintf(dir, sizeof dir, "%s", d);
+    else if ((d = getenv("HV_PVG_TRACE_FILE")) != NULL) {
+        snprintf(dir, sizeof dir, "%s", d);
+        char *slash = strrchr(dir, '/');
+        if (slash) *slash = 0;
+    }
+    uint64_t last_hash = 0;
+    int saved = 0;
+    for (int sec = 1; sec <= 900 && !atomic_load_explicit(&stop_requested, memory_order_relaxed); sec++) {
+        sleep(1);
+        HvFbDisplay *fb = atomic_load_explicit(&display_fb, memory_order_acquire);
+        uint64_t frames = fb ? hv_fb_metal_frames(fb) : 0;
+        const uint8_t *px = NULL;
+        uint32_t w = 0, h = 0, stride = 0;
+        int ok = fb ? hv_fb_display_get_frame(fb, &px, &w, &h, &stride) : -1;
+        uint64_t hash = 1469598103934665603ull;
+        uint32_t lit = 0;
+        if (ok == 0 && px && stride) {
+            uint32_t stepy = h > 64 ? h / 64 : 1;
+            for (uint32_t y = 0; y < h; y += stepy) {
+                const uint8_t *row = px + (size_t)y * stride;
+                for (uint32_t x = 0; x < w; x += 16) {
+                    uint32_t p = (uint32_t)row[x * 4] | (uint32_t)row[x * 4 + 1] << 8 | (uint32_t)row[x * 4 + 2] << 16;
+                    if (p & 0x00f8f8f8u) lit++;
+                    hash = (hash ^ p) * 1099511628211ull;
+                }
+            }
+        }
+        if (ok == 0)
+            fprintf(stderr, "winvm-diag[%3ds]: wall=%.0fs frames=%llu fb=%ux%u lit=%u hash=%llx\n", sec,
+                    vm_now() - vm_t0, (unsigned long long)frames, w, h, lit, (unsigned long long)hash);
+        else
+            fprintf(stderr, "winvm-diag[%3ds]: wall=%.0fs frames=%llu fb=none\n", sec, vm_now() - vm_t0,
+                    (unsigned long long)frames);
+        fflush(stderr);
+        if (dir[0] && ok == 0 && lit && hash != last_hash && saved < 30) {
+            char path[1024];
+            snprintf(path, sizeof path, "%s/diag-%02d.png", dir, saved + 1);
+            int pr = hv_fb_save_png(fb, path);
+            fprintf(stderr, "winvm-diag: screenshot %s %s\n", path, pr == 0 ? "saved" : "FAILED");
+            fflush(stderr);
+            if (pr == 0) {
+                last_hash = hash;
+                saved++;
+            }
+        }
+    }
+    return NULL;
 }
 
 static void *kicker_thread(void *unused) {
@@ -355,6 +421,9 @@ int hv_winvm_run_cpu0(void) {
 static void *cpu0_thread(void *unused) {
     (void)unused;
     int r = hv_winvm_run_cpu0();
+    fprintf(stderr, "winvm: cpu 0 returned %d (%s) after %.1fs: halted=%u pc=%llx el=%u\n", r, hv_winvm_reason_name(r),
+            vm_now() - vm_t0, cpus[0].halted, (unsigned long long)cpus[0].pc, cpus[0].el);
+    fflush(stderr);
     atomic_store(&stop_requested, 1);
     join_secondaries();
     if (exit_cb) exit_cb(r);
@@ -363,6 +432,11 @@ static void *cpu0_thread(void *unused) {
 
 void hv_winvm_start(int spawn_cpu0, void (*on_exit)(int reason)) {
     exit_cb = on_exit;
+    const char *dg = getenv("HV_DIAG");
+    if (!dg || strcmp(dg, "0") != 0) {
+        pthread_t dt;
+        if (pthread_create(&dt, NULL, diag_thread, NULL) == 0) pthread_detach(dt);
+    }
     spawn_secondaries();
     pthread_t kt;
     pthread_create(&kt, NULL, kicker_thread, NULL);

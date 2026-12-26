@@ -140,6 +140,9 @@ static uint64_t psci(HvCpu *cpu, uint64_t fn) {
     case 0x84000006: return 2;                               /* MIGRATE_INFO_TYPE: no trusted OS */
     case 0x84000008:                                         /* SYSTEM_OFF */
     case 0x84000009:                                         /* SYSTEM_RESET */
+        fprintf(stderr, "hengevm: guest asked for PSCI %s at pc=%llx el%u (x0=%llx lr=%llx)\n",
+                (uint32_t)fn == 0x84000008 ? "SYSTEM_OFF" : "SYSTEM_RESET", (unsigned long long)cpu->pc, cpu->el,
+                (unsigned long long)cpu->x[0], (unsigned long long)cpu->x[30]);
         for (int i = 0; i < cpu->m->ncpus; i++) /* the whole machine stops */
             if (cpu->m->cpus[i]) cpu->m->cpus[i]->halted = (uint32_t)fn == 0x84000008 ? 1 : 2;
         hv_machine_kick_all(cpu->m);
