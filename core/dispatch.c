@@ -305,13 +305,32 @@ static void *fast_resume(HvCpu *cpu) {
 /* Blocks call this through hv_helper_entry. Returns 1 to leave the block. */
 static uint64_t reg_hist[65536]; /* --stats: MRS/MSR/SYS by op0:op1:CRn:CRm:op2; reads low, writes high 32 bits */
 /* --stats: where the MRS helper is called from (pc of the MRS, lr of its caller), to find a guest's busy-wait loop */
-static struct { uint64_t pc, lr, n; uint32_t insn; } mrs_pc_hist[1024];
-static void mrs_pc_note(uint64_t pc, uint64_t lr, uint32_t insn) {
+static struct { uint64_t pc, lr, n; uint32_t insn; uint64_t vfirst, vlast, vmin, vmax, x9first, x9last; } mrs_pc_hist[1024];
+static void mrs_pc_note(uint64_t pc, uint64_t lr, uint32_t insn, uint64_t x9) {
     uint32_t h = (uint32_t)(((pc >> 2) ^ (lr >> 2)) * 2654435761u) & 1023;
     for (int k = 0; k < 16; k++) {
         uint32_t i = (h + k) & 1023;
-        if (mrs_pc_hist[i].n == 0) { mrs_pc_hist[i].pc = pc; mrs_pc_hist[i].lr = lr; mrs_pc_hist[i].insn = insn; mrs_pc_hist[i].n = 1; return; }
-        if (mrs_pc_hist[i].pc == pc && mrs_pc_hist[i].lr == lr) { mrs_pc_hist[i].n++; return; }
+        if (mrs_pc_hist[i].n == 0) {
+            mrs_pc_hist[i].pc = pc; mrs_pc_hist[i].lr = lr; mrs_pc_hist[i].insn = insn; mrs_pc_hist[i].n = 1;
+            mrs_pc_hist[i].x9first = mrs_pc_hist[i].x9last = x9;
+            mrs_pc_hist[i].vfirst = ~0ull; mrs_pc_hist[i].vmin = ~0ull; mrs_pc_hist[i].vmax = 0;
+            return;
+        }
+        if (mrs_pc_hist[i].pc == pc && mrs_pc_hist[i].lr == lr) { mrs_pc_hist[i].n++; mrs_pc_hist[i].x9last = x9; return; }
+    }
+}
+static void mrs_pc_value(uint64_t pc, uint64_t lr, uint64_t v) {
+    uint32_t h = (uint32_t)(((pc >> 2) ^ (lr >> 2)) * 2654435761u) & 1023;
+    for (int k = 0; k < 16; k++) {
+        uint32_t i = (h + k) & 1023;
+        if (mrs_pc_hist[i].n == 0) return;
+        if (mrs_pc_hist[i].pc == pc && mrs_pc_hist[i].lr == lr) {
+            if (mrs_pc_hist[i].vfirst == ~0ull) mrs_pc_hist[i].vfirst = v;
+            mrs_pc_hist[i].vlast = v;
+            if (v < mrs_pc_hist[i].vmin) mrs_pc_hist[i].vmin = v;
+            if (v > mrs_pc_hist[i].vmax) mrs_pc_hist[i].vmax = v;
+            return;
+        }
     }
 }
 static void mrs_pc_print(HvMachine *m, double dt) {
@@ -321,6 +340,9 @@ static void mrs_pc_print(HvMachine *m, double dt) {
         if (!best) break;
         fprintf(stderr, "   mrs pc %llx lr %llx insn %08x: %.0f/s\n", (unsigned long long)mrs_pc_hist[b].pc, (unsigned long long)mrs_pc_hist[b].lr,
                 mrs_pc_hist[b].insn, (double)best / dt);
+        fprintf(stderr, "     value first %llx last %llx min %llx max %llx | x9 first %llx last %llx\n", (unsigned long long)mrs_pc_hist[b].vfirst,
+                (unsigned long long)mrs_pc_hist[b].vlast, (unsigned long long)mrs_pc_hist[b].vmin, (unsigned long long)mrs_pc_hist[b].vmax,
+                (unsigned long long)mrs_pc_hist[b].x9first, (unsigned long long)mrs_pc_hist[b].x9last);
         /* a hot one: dump the code around it, assuming the address is identity-mapped RAM (UEFI page tables are) */
         if (best / dt >= 50000) {
             uint64_t pc = mrs_pc_hist[b].pc;
@@ -398,7 +420,7 @@ static uint32_t helper(HvCpu *cpu, const HvHelperInfo *info_in) {
     if (info->op < 12 && cpu->m->stats_interval) cpu->m->stats.helper[info->op]++;
     if (cpu->m->stats_interval && (info->op == HV_OP_MRS || info->op == HV_OP_MSR || info->op == HV_OP_SYS))
         reg_hist[(info->insn >> 5) & 0xffff] += info->op == HV_OP_MRS ? 1 : 1ull << 32;
-    if (cpu->m->stats_interval && info->op == HV_OP_MRS) mrs_pc_note(info->pc, cpu->x[30], info->insn);
+    if (cpu->m->stats_interval && info->op == HV_OP_MRS) mrs_pc_note(info->pc, cpu->x[30], info->insn, cpu->x[9]);
     switch (info->op) {
     case HV_OP_MEM:
         cpu->m->stat_slow_mem++;
@@ -407,8 +429,12 @@ static uint32_t helper(HvCpu *cpu, const HvHelperInfo *info_in) {
             if (hv_mem_decode(info->insn, &op) == 0 && op.kind < 12) cpu->m->stats.slow_kind[op.kind]++;
         }
         return hv_mem_emulate(cpu, info->insn, info->pc);
-    case HV_OP_MRS:
-        return hv_sysreg_mrs(cpu, info->insn, info->pc);
+    case HV_OP_MRS: {
+        uint32_t rr = hv_sysreg_mrs(cpu, info->insn, info->pc);
+        int rt = info->insn & 31;
+        if (cpu->m->stats_interval && rt != 31) mrs_pc_value(info->pc, cpu->x[30], cpu->x[rt]);
+        return rr;
+    }
     case HV_OP_MSR:
         return hv_sysreg_msr(cpu, info->insn, info->pc);
     case HV_OP_SYS: {
