@@ -1,0 +1,24 @@
+virtio-gpu: 1af4:1050 attached (24 resources, 8 contexts, 2D only)
+winvm: starting headless (4 vCPUs, 4096 MB RAM)...
+UEFI firmware (version  built at 10:43:21 on Nov 18 2026)
+hengevm: el1 at user pc 13fe1b184: previous block 47a6717c flags 5 (7 insns), exit reason 1, why 5, miss site 47a67194, elr 0 spsr 0 x30 47a67198, fast resumes 0
+  recent: 47a66fbd 47a66fc5 47a66fd1 47a66ff5 47a66ff9 47a6f02d 47a67001 47a67009 47a6c115 47a6703d 47a670c9 47a742b1 47a6a61d 47a742c1 47a670e9 47a6717d
+hengevm: el1 at user pc 13fe1b1f8: previous block 47a65854 flags 5 (18 insns), exit reason 1, why 0, miss site 0, elr 0 spsr 0 x30 13fe1b1f8, fast resumes 0
+  recent: 47a66fd1 47a66ff5 47a66ff9 47a6f02d 47a67001 47a67009 47a6c115 47a6703d 47a670c9 47a742b1 47a6a61d 47a742c1 47a670e9 47a6717d 13fe1b185 47a65855
+hengevm: el1 at user pc 13fe1b214: previous block 13fe1b1f8 flags 5 (6 insns), exit reason 1, why 1, miss site 0, elr 0 spsr 0 x30 13fe1b1f8, fast resumes 0
+  recent: 47a66ff5 47a66ff9 47a6f02d 47a67001 47a67009 47a6c115 47a6703d 47a670c9 47a742b1 47a6a61d 47a742c1 47a670e9 47a6717d 13fe1b185 47a65855 13fe1b1f9
+hengevm: el1 at user pc 13fe101a0: previous block 47a5f2f4 flags 5 (6 insns), exit reason 1, why 5, miss site 47a67194, elr 0 spsr 0 x30 47a67198, fast resumes 0
+  recent: 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5 47a5f2f5
+hengevm: unknown hypervisor call 0x80000000 (x1 0) at el1
+hengevm: unknown hypervisor call 0x84000050 (x1 0) at el1
+winvm: ramfb configured 800x600 stride=3200 fourcc=0x34325258 at PA 0x13c7a0000
+winvm: signal 11
+  cpu 0: guest_pc=13fd8a7f8 el=1
+  cpu 1: guest_pc=0 el=1
+  cpu 2: guest_pc=0 el=1
+  cpu 3: guest_pc=0 el=1
+winvm exit=139
+	ntdll.dll => /c/Windows/SYSTEM32/ntdll.dll (0x7ffc36d00000)
+	KERNEL32.DLL => /c/Windows/System32/KERNEL32.DLL (0x7ffc36610000)
+	KERNELBASE.dll => /c/Windows/System32/KERNELBASE.dll (0x7ffc323f0000)
+	ucrtbase.dll => /c/Windows/System32/ucrtbase.dll (0x7ffc320b0000)
