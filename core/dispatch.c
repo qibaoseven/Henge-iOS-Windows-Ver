@@ -454,6 +454,17 @@ static int wait_for_interrupt(HvCpu *cpu) {
     if (!m->tick) return -1; /* nothing could ever wake us */
     uint64_t now = mach_absolute_time();
     uint64_t wait_ticks = deadline && deadline > now ? deadline - now : 240000; /* the counter runs at 24 MHz */
+    if (wait_ticks > 240000) {
+        /* HV_TIMER_LOG: the guest itself asked to sleep past our 10 ms wake-up cap. */
+        static int tl = -1;
+        static uint64_t last_log;
+        if (tl < 0) tl = getenv("HV_TIMER_LOG") != NULL;
+        if (tl && now - last_log > 24000000) {
+            last_log = now;
+            fprintf(stderr, "hengevm: wfi-wait %.3fs c%u guest deadline %.2fs from now pc=%llx\n", now / 24000000.0,
+                    cpu->index, (double)wait_ticks / 24000000.0, (unsigned long long)cpu->pc);
+        }
+    }
     if (wait_ticks > 240000) wait_ticks = 240000;
     uint64_t t0 = mach_absolute_time();
     /* Sleep until the next timer event or until a device thread has work for us. */

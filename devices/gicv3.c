@@ -1,6 +1,7 @@
 #include "gicv3.h"
 #include "mmu.h"
 
+#include <mach/mach_time.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -145,10 +146,25 @@ static void hv_gicv3_pend_body(HvGic *g, int intid) {
 
 /* ---- the CPU interface ---- */
 
+/* HV_TIMER_LOG: interrupts as the guest acknowledges them, but only after a quiet
+   spell of 250 ms, so an idle stretch shows what woke each CPU and from where. */
+static void ack_log(HvGic *g, int c, int grp, int intid) {
+    static int tl = -1;
+    static uint64_t last;
+    uint64_t now = mach_absolute_time();
+    if (tl < 0) tl = getenv("HV_TIMER_LOG") != NULL;
+    if (!tl || now - last < 6000000) return; /* 24 MHz: 250 ms */
+    fprintf(stderr, "hengevm: irq-ack %.3fs c%d intid=%d grp=%d gap=%.3fs pc=%llx\n", now / 24000000.0, c, intid, grp,
+            last ? (double)(now - last) / 24000000.0 : 0.0,
+            g->m->cpus[c] ? (unsigned long long)g->m->cpus[c]->pc : 0ull);
+    last = now;
+}
+
 static uint64_t acknowledge(HvGic *g, int c, int grp) {
     uint8_t prio = 0;
     int igrp = 1;
     int i = hppi_ex(g, c, 1, &prio, &igrp);
+    ack_log(g, c, grp, (i == SPURIOUS || igrp != grp) ? SPURIOUS : i);
     if (i == SPURIOUS || igrp != grp) return SPURIOUS;
     if (i >= HV_GIC_LPI_BASE) {
         int idx = i - HV_GIC_LPI_BASE;

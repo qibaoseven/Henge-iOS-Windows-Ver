@@ -1,6 +1,7 @@
 #include "translate.h"
 
 #include <string.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "classify.h"
@@ -1452,8 +1453,14 @@ static int translate_msr_inline(Emit *e, uint32_t insn, uint64_t pc) {
 #define COMMPAGE_TIMEBASE_OFFSET 0xfffffc088ull
 #define COMMPAGE_TIMEBASE_TYPE   0xfffffc090ull
 static int translate_counter(Emit *e, uint32_t insn, uint64_t pc, int physical) {
-    static int type = -1;
+    static int type = -1, logged;
     if (type < 0) type = *(volatile uint8_t *)(uintptr_t)COMMPAGE_TIMEBASE_TYPE;
+    if (!logged && type) {
+        logged = 1;
+        if (getenv("HV_TIMER_LOG"))
+            fprintf(stderr, "hengevm: counter inline type=%d host offset=%lld\n", type,
+                    (long long)*(volatile uint64_t *)(uintptr_t)COMMPAGE_TIMEBASE_OFFSET);
+    }
     if (type == 0) return 0; /* the kernel's own path: leave it to the helper */
     int rt = insn & 0x1f;
     if (rt == 31) return 1;

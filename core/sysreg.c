@@ -408,6 +408,49 @@ static void irq_check(HvCpu *cpu) {
     }
 }
 
+/* HV_TIMER_LOG: every guest write that arms or disarms one of its two EL1 timers,
+   with the guest PC that did it and how long from now the compare value is. Writes
+   that land within 200 ms of now (the ordinary clock tick) are counted, not printed,
+   after the first 24, so the log only shows deliberate long sleeps. */
+static int timer_log(void) {
+    static int v = -1;
+    if (v < 0) v = getenv("HV_TIMER_LOG") != NULL;
+    return v;
+}
+
+static void timer_log_msr(HvCpu *cpu, uint32_t reg, uint64_t v, uint64_t pc) {
+    int vt, kind; /* kind: 0 ctl, 1 tval, 2 cval */
+    switch (reg) {
+    case R(3, 3, 14, 3, 0): vt = 1; kind = 0; break;
+    case R(3, 3, 14, 3, 1): vt = 1; kind = 1; break;
+    case R(3, 3, 14, 3, 2): vt = 1; kind = 2; break;
+    case R(3, 3, 14, 2, 0): vt = 0; kind = 0; break;
+    case R(3, 3, 14, 2, 1): vt = 0; kind = 1; break;
+    case R(3, 3, 14, 2, 2): vt = 0; kind = 2; break;
+    default: return;
+    }
+    uint64_t now = counter();
+    uint64_t base = vt ? now - cpu->cntvoff : now;
+    uint64_t ctl = vt ? cpu->cntv_ctl : cpu->cntp_ctl;
+    uint64_t cval = vt ? cpu->cntv_cval : cpu->cntp_cval;
+    if (kind == 0) ctl = v & 3;
+    else if (kind == 1) cval = base + (uint64_t)(int64_t)(int32_t)v;
+    else cval = v;
+    int enabled = (ctl & 1) && !(ctl & 2);
+    double delta = (double)((int64_t)(cval - base)) / 24000000.0;
+    static int shown;
+    int interesting = enabled && (delta > 0.2 || delta < -0.05);
+    int always = shown < 24;
+    if (interesting || always) {
+        if (always) shown++;
+        fprintf(stderr,
+                "hengevm: timer-arm %.3fs c%u %s %s pc=%llx ctl=%llx cval=%llx now=%llx delta=%+.3fs el%u\n",
+                now / 24000000.0, cpu->index, vt ? "vt" : "pt", kind == 0 ? "ctl" : kind == 1 ? "tval" : "cval",
+                (unsigned long long)pc, (unsigned long long)ctl, (unsigned long long)cval,
+                (unsigned long long)base, delta, cpu->el);
+    }
+}
+
 int hv_sysreg_msr(HvCpu *cpu, uint32_t insn, uint64_t pc) {
     if (((insn >> 19) & 3) == 0) { /* MSR (immediate) to a PSTATE field */
         uint32_t op1 = (insn >> 16) & 7, op2 = (insn >> 5) & 7, imm = (insn >> 8) & 0xf;
@@ -442,6 +485,7 @@ int hv_sysreg_msr(HvCpu *cpu, uint32_t insn, uint64_t pc) {
                 (reg >> 3) & 15, reg & 7, (unsigned long long)(rt == 31 ? 0 : cpu->x[rt]), (unsigned long long)pc,
                 cpu->el);
     if (cpu->el == 0 && !el0_allowed(cpu, reg, 1)) return undefined(cpu, pc);
+    if (timer_log()) timer_log_msr(cpu, reg, rt == 31 ? 0 : cpu->x[rt], pc);
     if (write_reg(cpu, reg, rt == 31 ? 0 : cpu->x[rt]) != 0) return undefined(cpu, pc);
     irq_check(cpu);
     return 0;
