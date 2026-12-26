@@ -968,7 +968,7 @@ static void translate_mem(Emit *e, uint32_t insn, uint64_t pc) {
        atomics, ordered): the helper does it in C. The fast path's alignment
        check was wrong (never matched a non-zero offset), and a host atomic on
        an unaligned address is a SIGBUS here, so keep this class off the JIT. */
-    if (e->slow_mem || op.kind == HV_MEM_EXCL || op.align || casp < 0) {
+    if (e->slow_mem || op.kind == HV_MEM_EXCL || op.kind == HV_MEM_ORDERED || op.align || casp < 0) {
         put_helper(e, pc, insn, HV_OP_MEM);
         return;
     }

@@ -490,8 +490,8 @@ static void on_ill(int sig, siginfo_t *info, void *ctx) {
     uint64_t size = (uint64_t)m.jit.capacity * 4;
     int in_rx = pc >= rx && pc < rx + size;
     if (sig == SIGILL || in_rx) {
-        fprintf(stderr, "winvm: signal %d in JIT: host_pc=%llx (rx=%llx +%lld) addr=%p\n",
-                sig, (unsigned long long)pc, (unsigned long long)rx, (long long)(pc - rx), info->si_addr);
+        fprintf(stderr, "winvm: signal %d in JIT: host_pc=%llx (rx=%llx +%lld) addr=%p si_code=%d\n",
+                sig, (unsigned long long)pc, (unsigned long long)rx, (long long)(pc - rx), info->si_addr, info->si_code);
         long me = (long)mach_thread_self();
         for (int i = 0; i < ncpus; i++) {
             HvCpu *c = &cpus[i];
@@ -502,8 +502,29 @@ static void on_ill(int sig, siginfo_t *info, void *ctx) {
                     (unsigned long long)c->x[0], (unsigned long long)c->x[1], (unsigned long long)c->x[2],
                     (unsigned long long)c->x[3], (unsigned long long)c->x[29], (unsigned long long)c->x[30]);
             if (!faulting) continue;
+            /* The guest page behind the faulting host address: the TLB entry whose
+               host page this is tells the VA and whether the address is even in RAM. */
+            HvRam *ram = c->m->main_ram;
+            if (ram)
+                fprintf(stderr, "    ram host %p..%p pa %llx; fault addr is %s RAM (offset %lld)\n", (void *)ram->host,
+                        (void *)(ram->host + ram->size), (unsigned long long)ram->pa,
+                        (uintptr_t)info->si_addr >= (uintptr_t)ram->host && (uintptr_t)info->si_addr < (uintptr_t)ram->host + ram->size ? "inside" : "OUTSIDE",
+                        (long long)((uintptr_t)info->si_addr - (uintptr_t)ram->host));
+            for (int i = 0; i < HV_TLB_SIZE * 4; i++) {
+                HvTlbEntry *e = &c->tlb[i];
+                uint64_t tags[2] = { e->read_tag, e->write_tag };
+                for (int k = 0; k < 2; k++) {
+                    if (tags[k] == HV_TLB_INVALID) continue;
+                    uint64_t page = tags[k] + HV_TLB_ADJ;
+                    if (page + (uint64_t)e->addend != ((uintptr_t)info->si_addr & ~(uintptr_t)0xfff)) continue;
+                    fprintf(stderr, "    tlb table %d slot %u (%s): va page %llx addend %llx -> host page %llx, guest va %llx\n",
+                            i / HV_TLB_SIZE, (unsigned)(i % HV_TLB_SIZE), k ? "w" : "r", (unsigned long long)page,
+                            (long long)e->addend, (unsigned long long)(page + (uint64_t)e->addend),
+                            (unsigned long long)(page | ((uintptr_t)info->si_addr & 0xfff)));
+                }
+            }
             /* The guest instruction stream at the block's VA, so the fault can be matched to what it did. */
-            for (int k = -2; k < 8; k++) {
+            for (int k = -2; k < 46; k++) {
                 uint64_t va = c->pc + 4ll * k;
                 uint32_t w = 0;
                 int ok = guest_read(c, va, &w, 4, HV_ACC_EXEC);
