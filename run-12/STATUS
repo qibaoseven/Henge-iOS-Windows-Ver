@@ -1,0 +1,7 @@
+commit=27c93fa47ab8c620d82e0c5e1a566b155d001f20
+ref=ci-macos-harness
+run_id=51954037105
+run_number=12
+time_utc=2026-12-26T13:30:21Z
+job_status=success
+winvm_rc=1
