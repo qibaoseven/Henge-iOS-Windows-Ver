@@ -79,6 +79,7 @@ static uint64_t ged_read(void *opaque, uint64_t off, unsigned size) {
     HvWinVirt *b = opaque;
     if (off == 0) {
         uint32_t ev = __atomic_exchange_n(&b->ged_events, 0, __ATOMIC_ACQ_REL);
+        if (ev) fprintf(stderr, "winvm: guest read GED events 0x%x\n", ev);
         return ev;
     }
     return 0;
@@ -259,6 +260,7 @@ void hv_winvirt_power_button(HvWinVirt *b) {
     if (!b || !b->gic) return;
     __atomic_fetch_or(&b->ged_events, 0x2U, __ATOMIC_ACQ_REL);
     hv_gicv3_pend(b->gic, WINVIRT_INTID_GED);
+    fprintf(stderr, "winvm: power button -> GED event 0x2, SPI %d pended\n", WINVIRT_INTID_GED - 32);
 }
 
 /* --- CD-ROM media ------------------------------------------------------------

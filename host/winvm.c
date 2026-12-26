@@ -175,9 +175,27 @@ int hv_winvm_save_png(const char *path) {
     return fb ? hv_fb_save_png(fb, path) : -1;
 }
 
+/* Let go of the screen when a machine stops. The HvFbDisplay and its Metal
+   presenter are never freed (the board struct is simply rebuilt on the next
+   boot), and the presenter keeps running on its own CADisplayLink thread with
+   the layer the App attached. Left attached, the first layout change after a
+   restart (opening the software keyboard is enough: it changes drawableSize)
+   made that stale presenter push the *previous session's last frame* to the
+   screen, and afterwards the old and the new presenter took turns painting
+   over each other. Unhook it and empty display_fb so that an attach() while
+   the machine is stopped cannot hook the dead framebuffer up again. */
+static void detach_display(void) {
+    os_unfair_lock_lock(&display_lock);
+    HvFbDisplay *fb = atomic_load_explicit(&display_fb, memory_order_acquire);
+    atomic_store_explicit(&display_fb, NULL, memory_order_release);
+    if (fb) hv_fb_metal_set_layer(fb, NULL);
+    os_unfair_lock_unlock(&display_lock);
+}
+
 int hv_winvm_create(const HvWinVmConfig *c, char *err, size_t errlen) {
     if (!c || !c->code_fd || !c->vars_fd)
         return fail(err, errlen, "UEFI firmware (code.fd) and NVRAM (vars.fd) are required.");
+    detach_display(); /* normally already done at exit; belt and braces before board is memset */
 
     atomic_store(&stop_requested, 0);
     vm_t0 = vm_now();
@@ -476,6 +494,7 @@ static void *cpu0_thread(void *unused) {
     fflush(stderr);
     atomic_store(&stop_requested, 1);
     join_secondaries();
+    detach_display(); /* stop the old fb's presenter and unhook it from the App's layer */
     if (exit_cb) exit_cb(r);
     return NULL;
 }

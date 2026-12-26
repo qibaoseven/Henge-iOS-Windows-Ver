@@ -3,9 +3,16 @@ import SwiftUI
 import UIKit
 
 /// The panel, as a Metal layer the engine blits into, plus the input devices the
-/// design promised: the touchscreen pretends to be an absolute tablet, a hardware
+/// design promised: the touchscreen drives an absolute tablet, a hardware
 /// keyboard passes its HID usages through, and a hidden text field brings up the
 /// iOS keyboard for the guest when there is no hardware one.
+///
+/// Two pointer styles share that one tablet:
+///  - 触控 (default): absolute. Wherever the finger goes down is where Windows'
+///    pointer goes; dragging drags, a double tap is a right click, two fingers scroll.
+///  - 鼠标 (WinEngine.mouseMode): trackpad-like. Dragging moves the pointer
+///    relative to where it is, a tap is a left click, a double tap a right
+///    click, holding still and then dragging drags with the left button held.
 final class WinDisplayUIView: UIView, UITextFieldDelegate {
     override class var layerClass: AnyClass { CAMetalLayer.self }
     var metalLayer: CAMetalLayer { layer as! CAMetalLayer }
@@ -13,11 +20,33 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
     /// The one on screen, so the controls can toggle the software keyboard.
     static weak var current: WinDisplayUIView?
 
-    private enum Mode { case none, leftDrag, scroll }
+    private enum Mode { case none, leftDrag, rightDrag, scroll, mouseMove, mouseDrag }
     private var mode: Mode = .none
     private var lastScrollY: CGFloat = 0
+    /// Last point seen in mouse mode, for the relative delta.
+    private var panLast: CGPoint = .zero
     private let keyField = UITextField()
     private lazy var accessory = WinKeyboardAccessoryView(display: self)
+
+    /// A double tap is a right click: the previous tap's end, in this view's points.
+    private var lastTapTime: CFTimeInterval = 0
+    private var lastTapPoint: CGPoint = .zero
+    /// Where the current touch went down and how far it has travelled since.
+    private var touchStart: CGPoint = .zero
+    private var touchStartTime: CFTimeInterval = 0
+    private var travelled: CGFloat = 0
+    /// Mouse mode: a finger held still this long picks the left button up, so
+    /// the movement after that drags instead of merely moving the pointer.
+    private var longPress: DispatchWorkItem?
+
+    private static let doubleTapWindow: CFTimeInterval = 0.4
+    private static let doubleTapSlop: CGFloat = 32
+    private static let tapTime: CFTimeInterval = 0.3
+    private static let tapSlop: CGFloat = 12
+    /// Hold-then-drag becomes a left-button drag after this long without moving.
+    private static let holdTime: TimeInterval = 0.45
+    /// Mouse mode pointer travel per finger travel over the guest picture.
+    private static let mouseSpeed: CGFloat = 1.35
 
     /// iOS only calls `shouldChangeCharactersIn` for a delete when there is at least one
     /// character to delete, so an empty field would swallow every backspace. Keep one
@@ -71,51 +100,184 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
         }
     }
 
-    private func normalized(_ p: CGPoint) -> CGPoint {
-        CGPoint(x: max(0, min(1, p.x / bounds.width)), y: max(0, min(1, p.y / bounds.height)))
+    // MARK: - Coordinates
+
+    /// Where the guest's picture actually is inside this view. The Metal
+    /// presenter draws the guest frame aspect-fit and centred (letterboxed), so
+    /// the picture is smaller than the view whenever the guest mode (800x600 in
+    /// PE, a 4:3 desktop, ...) is not the view's aspect. The presenter's own
+    /// aspect-fit math is mirrored here so touches land on the pixel the finger
+    /// is over instead of drifting onto the black bars.
+    private func guestRect() -> CGRect {
+        let dst = bounds
+        let src = WinEngine.shared.displaySize
+        guard dst.width > 0, dst.height > 0, src.width > 0, src.height > 0 else { return dst }
+        let dstAspect = dst.width / dst.height
+        let srcAspect = src.width / src.height
+        var w = dst.width, h = dst.height
+        if dstAspect > srcAspect { w = dst.height * srcAspect } else { h = dst.width / srcAspect }
+        return CGRect(x: dst.midX - w / 2, y: dst.midY - h / 2, width: w, height: h)
     }
+
+    private func normalized(_ p: CGPoint) -> CGPoint {
+        let r = guestRect()
+        return CGPoint(x: max(0, min(1, (p.x - r.minX) / r.width)),
+                       y: max(0, min(1, (p.y - r.minY) / r.height)))
+    }
+
+    private func moveMouse(_ loc: CGPoint) {
+        let r = guestRect()
+        let dx = (loc.x - panLast.x) / max(1, r.width) * WinDisplayUIView.mouseSpeed
+        let dy = (loc.y - panLast.y) / max(1, r.height) * WinDisplayUIView.mouseSpeed
+        panLast = loc
+        if dx != 0 || dy != 0 { WinEngine.shared.mouseMove(by: CGPoint(x: dx, y: dy)) }
+    }
+
+    private func armDoubleTap(_ loc: CGPoint, _ now: CFTimeInterval) {
+        lastTapTime = now
+        lastTapPoint = loc
+    }
+
+    private func isDoubleTap(_ loc: CGPoint, _ now: CFTimeInterval) -> Bool {
+        now - lastTapTime < WinDisplayUIView.doubleTapWindow &&
+            hypot(loc.x - lastTapPoint.x, loc.y - lastTapPoint.y) < WinDisplayUIView.doubleTapSlop
+    }
+
+    private func cancelLongPress() {
+        longPress?.cancel()
+        longPress = nil
+    }
+
+    /// The finger stayed still for holdTime in mouse mode: take the left button,
+    /// so moving after this drags whatever is under the pointer.
+    private func holdFired() {
+        guard mode == .mouseMove else { return }
+        mode = .mouseDrag
+        WinEngine.shared.mousePress(1)
+    }
+
+    // MARK: - Touches
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         // Keep the software keyboard up while the finger moves the pointer.
         if !keyField.isFirstResponder { becomeFirstResponder() }
+        cancelLongPress()
+        guard let t = touches.first else { return }
+        let loc = t.location(in: self)
+
         if (event?.allTouches?.count ?? 1) >= 2 {
+            // Two fingers scroll. Let go of whatever was held first so a button
+            // cannot stay down while the wheel turns.
+            if mode == .leftDrag || mode == .rightDrag {
+                WinEngine.shared.pointer(normalized(loc), buttons: 0)
+            } else if mode == .mouseDrag {
+                WinEngine.shared.mousePress(0)
+            }
             mode = .scroll
-            lastScrollY = touches.first?.location(in: self).y ?? 0
+            lastScrollY = loc.y
             return
         }
-        mode = .leftDrag
-        if let t = touches.first {
-            WinEngine.shared.pointer(normalized(t.location(in: self)), buttons: 1)
+
+        touchStart = loc
+        touchStartTime = CACurrentMediaTime()
+        travelled = 0
+        panLast = loc
+
+        if WinEngine.shared.mouseMode {
+            // Trackpad: the click is decided on lift so a double tap can be a
+            // right click; holding still picks the left button up (drag).
+            mode = .mouseMove
+            let work = DispatchWorkItem { [weak self] in
+                Task { @MainActor in self?.holdFired() }
+            }
+            longPress = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + WinDisplayUIView.holdTime, execute: work)
+            return
+        }
+
+        let p = normalized(loc)
+        let now = touchStartTime
+        if isDoubleTap(loc, now) {
+            mode = .rightDrag
+            lastTapTime = 0 // consume it so a third tap starts a fresh pair
+            WinEngine.shared.pointer(p, buttons: 2)
+        } else {
+            mode = .leftDrag
+            WinEngine.shared.pointer(p, buttons: 1)
         }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let t = touches.first else { return }
+        let loc = t.location(in: self)
+        travelled = max(travelled, hypot(loc.x - touchStart.x, loc.y - touchStart.y))
         switch mode {
         case .leftDrag:
-            WinEngine.shared.pointer(normalized(t.location(in: self)), buttons: 1)
+            WinEngine.shared.pointer(normalized(loc), buttons: 1)
+        case .rightDrag:
+            WinEngine.shared.pointer(normalized(loc), buttons: 2)
         case .scroll:
-            let y = t.location(in: self).y
-            let dy = y - lastScrollY
-            lastScrollY = y
+            let dy = loc.y - lastScrollY
+            lastScrollY = loc.y
             if abs(dy) >= 8 {
                 // Finger down = wheel up: the sign the HID wheel expects.
-                WinEngine.shared.pointer(normalized(t.location(in: self)), buttons: 0, wheel: Int8(dy > 0 ? 1 : -1))
+                WinEngine.shared.pointer(normalized(loc), buttons: 0, wheel: Int8(dy > 0 ? 1 : -1))
             }
+        case .mouseMove:
+            if travelled > 8 { cancelLongPress() } // it is a move, not a hold
+            moveMouse(loc)
+        case .mouseDrag:
+            moveMouse(loc)
         case .none:
             break
         }
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        if mode == .leftDrag, let t = touches.first {
-            WinEngine.shared.pointer(normalized(t.location(in: self)), buttons: 0)
+        cancelLongPress()
+        let loc = touches.first?.location(in: self) ?? touchStart
+        let now = CACurrentMediaTime()
+        let wasTap = now - touchStartTime < WinDisplayUIView.tapTime && travelled < WinDisplayUIView.tapSlop
+        switch mode {
+        case .leftDrag:
+            WinEngine.shared.pointer(normalized(loc), buttons: 0)
+            if wasTap { armDoubleTap(loc, now) }
+        case .rightDrag:
+            WinEngine.shared.pointer(normalized(loc), buttons: 0)
+        case .scroll:
+            break
+        case .mouseMove:
+            if wasTap {
+                if isDoubleTap(loc, now) {
+                    lastTapTime = 0
+                    WinEngine.shared.mouseClick(2) // right click
+                } else {
+                    armDoubleTap(loc, now)
+                    WinEngine.shared.mouseClick(1) // left click
+                }
+            }
+        case .mouseDrag:
+            WinEngine.shared.mousePress(0) // drop the left button taken on the hold
+        case .none:
+            break
         }
-        if (event?.allTouches?.count ?? 0) <= 1 { mode = .none }
+        let stillTouching = event?.allTouches?.contains {
+            $0.phase == .began || $0.phase == .moved || $0.phase == .stationary
+        } ?? false
+        if !stillTouching { mode = .none }
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-        WinEngine.shared.pointer(CGPoint(x: 0.5, y: 0.5), buttons: 0)
+        cancelLongPress()
+        let loc = touches.first?.location(in: self) ?? touchStart
+        switch mode {
+        case .leftDrag, .rightDrag:
+            WinEngine.shared.pointer(normalized(loc), buttons: 0)
+        case .mouseDrag:
+            WinEngine.shared.mousePress(0)
+        default:
+            break
+        }
         mode = .none
     }
 

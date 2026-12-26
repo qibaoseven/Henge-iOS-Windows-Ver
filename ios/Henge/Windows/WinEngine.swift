@@ -16,10 +16,56 @@ final class WinEngine: ObservableObject {
     @Published private(set) var displaySize = CGSize.zero
     @Published var errorText: String?
 
+    // MARK: - Pointer: touch (absolute) vs trackpad-style mouse (relative)
+
+    /// False: 触控, the tablet is wherever the finger is. True: 鼠标, dragging
+    /// moves Windows' pointer relative to where it is and a tap clicks -- for
+    /// people who would rather push a mouse around than poke at the glass.
+    /// Kept across launches; the guest only has the one absolute tablet, so in
+    /// mouse mode the App tracks the pointer itself and drives the tablet with it.
+    @Published var mouseMode: Bool = false {
+        didSet { UserDefaults.standard.set(mouseMode, forKey: WinEngine.mouseModeKey) }
+    }
+    static let mouseModeKey = "henge.win.mouseMode"
+    /// Where Windows' pointer is while mouse mode drives it, in guest-frame 0...1.
+    private var cursor = CGPoint(x: 0.5, y: 0.5)
+    private var buttonsDown: UInt8 = 0
+
     private var pollTimer: Timer?
     private var attachedLayer: CAMetalLayer?
 
-    private init() {}
+    private init() {
+        mouseMode = UserDefaults.standard.bool(forKey: WinEngine.mouseModeKey)
+    }
+
+    /// Switch between 触控 and 鼠标 mode. Turning 鼠标 on parks Windows' pointer
+    /// at our tracked position, because the absolute tablet is the only pointer
+    /// device the guest sees.
+    func setMouseMode(_ on: Bool) {
+        guard on != mouseMode else { return }
+        mouseMode = on
+        buttonsDown = 0
+        if on && running { pointer(cursor, buttons: 0) }
+    }
+
+    /// Relative move in guest-frame coordinates (already scaled by the caller).
+    func mouseMove(by delta: CGPoint) {
+        cursor.x = min(1, max(0, cursor.x + delta.x))
+        cursor.y = min(1, max(0, cursor.y + delta.y))
+        pointer(cursor, buttons: buttonsDown)
+    }
+
+    /// Press or release buttons at the tracked cursor (0 releases).
+    func mousePress(_ buttons: UInt8) {
+        buttonsDown = buttons
+        pointer(cursor, buttons: buttons)
+    }
+
+    /// A click at the tracked cursor: press, then release back to whatever is held.
+    func mouseClick(_ button: UInt8) {
+        pointer(cursor, buttons: button)
+        pointer(cursor, buttons: buttonsDown)
+    }
 
     /// Which discs this stage needs, in tray order. The driver disc rides along
     /// from the very first boot: WinNTSetup reads answer/unattend.xml off it, and
@@ -109,6 +155,8 @@ final class WinEngine: ObservableObject {
     private func didStart(_ m: WinMachine) {
         running = true
         exitReason = ""
+        buttonsDown = 0
+        cursor = CGPoint(x: 0.5, y: 0.5)
         if let layer = attachedLayer { henge_winvm_set_display_layer(Unmanaged.passUnretained(layer).toOpaque()) }
         pollTimer?.invalidate()
         pollTimer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: true) { [weak self] _ in
@@ -126,6 +174,7 @@ final class WinEngine: ObservableObject {
         let state = henge_winvm_state()
         if state == 2 && running {
             running = false
+            buttonsDown = 0
             pollTimer?.invalidate()
             pollTimer = nil
             exitReason = String(cString: henge_winvm_exit_reason())

@@ -33,7 +33,7 @@ struct WinSettingsView: View {
         NavigationStack {
             Form {
                 Section("JIT") {
-                    LabeledContent("状态", value: JITBootstrap.ready ? "就绠" : "未就绠")
+                    LabeledContent("状态", value: JITBootstrap.ready ? "就绪" : "未就绪")
                     Button("设置 JIT…") { JITCoordinator.shared.showSetup = true }
                 }
 
