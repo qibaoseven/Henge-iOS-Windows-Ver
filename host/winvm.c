@@ -306,8 +306,13 @@ static void *diag_thread(void *unused) {
         if (ok == 0 && hash == last_hash) same++;
         else same = 0;
         if (same > 0 && same % 30 == 0) {
-            fprintf(stderr, "winvm-diag: STALL picture unchanged for %ds: pc0=%llx el%u frames=%llu\n", same,
-                    (unsigned long long)cpus[0].pc, cpus[0].el, (unsigned long long)frames);
+            char cbus[256] = "";
+            size_t cbl = 0;
+            for (int ci = 0; ci < ncpus && cbl + 32 < sizeof cbus; ci++)
+                cbl += (size_t)snprintf(cbus + cbl, sizeof cbus - cbl, " c%d=%llx/el%u", ci,
+                                        (unsigned long long)cpus[ci].pc, cpus[ci].el);
+            fprintf(stderr, "winvm-diag: STALL picture unchanged for %ds: frames=%llu:%s\n", same,
+                    (unsigned long long)frames, cbus);
             if (dir[0]) {
                 char path[1024];
                 snprintf(path, sizeof path, "%s/diag-stall.png", dir);
