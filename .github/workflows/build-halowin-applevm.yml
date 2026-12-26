@@ -307,3 +307,5 @@ jobs:
 # the fixed source.
 
 # retrigger: rebuild HaloWin IPA after CI run 13 was cancelled by the runner
+
+# retrigger: run 17/18 were cancelled by the runner after 15m; rebuild 87dbac0
