@@ -1,0 +1,108 @@
+HENGE iOS / Windows ARM64 — 交接状态快照
+================================================================
+生成时间（UTC）：2026-11-20 13:30
+工作区：/home/user/Doubao/chats/38454163739964930/Henge-iOS-Windows-Ver
+分支：main
+HEAD：c6c0f8f7e3ad2a7e1d948cba0474e8de9a8b9cd2  xhci: deliver one port change event per tick
+origin/main（本地 remote-tracking）：e01a9395ac3129531f57821c77256d9056cfb4b5
+
+重要：工作区比 HEAD 新；下面的 M / ?? 是预期状态。
+不要 git reset --hard，不要 git checkout -- .。
+
+git status --short
+----------------
+ M .github/workflows/build-henge.yml
+ M .github/workflows/firmware.yml
+ M Makefile
+ M README.md
+ M devices/fb_metal.m
+ M devices/pvg_metal.m
+ M devices/xhci.c
+ M host/winvm.c
+ M ios/Henge/HengeApp.swift
+ M ios/Henge/Native/henge-vm.c
+ M ios/Henge/Windows/WinDisplay.swift
+ M ios/Henge/Windows/WinInstallView.swift
+ M ios/Henge/Windows/WinSettingsView.swift
+ M ios/project.yml
+ M ios/scripts/package_ipa.sh
+ M tools/build-firmware.sh
+ M tools/build_ios_restore.sh
+ M tools/stage-app-resources.sh
+?? README-HANDOFF.md
+?? devices/xhci_trace.c
+?? devices/xhci_trace.h
+?? ios/Henge/RootViewTab.swift
+?? ios/Henge/Windows/WinKeyboard.swift
+
+关键文件 SHA-256
+----------------
+775cc34679aa7121f34ffe6d11ceded11ee846a855f23bfeec79f6ef34502f2e  devices/xhci.c                (1327 行)
+dc72e20b0653e13fcfbf4f962a8d676324b664a84c7fac5b1821a12182778c7e  devices/xhci_trace.c          (142 行)
+062d206c7ae3992671bf49b9cd16069f8d4576bbea1af694f9fe5ef4d548b1bb  devices/xhci_trace.h          (31 行)
+4a8c21127d4c6014503fa60b959ee872d492957eb6cf593058c6d8ab1b1f559d  devices/fb_metal.m
+248cceeb11d8193a2733c28eb748df88d9c3d7383883e8f2dd0d9b76d95e8861  ios/Henge/Windows/WinKeyboard.swift (230 行)
+96ccda2d187632a35293296b6e021759323ed39dd77aeea6f52cf701e27b67c5  ios/Henge/Windows/WinDisplay.swift
+e31437b4ed49405a94e06b4f01fb41de5f7ec47e3639a0cdc4cef327c7885904  README-HANDOFF.md           (623 行)
+
+已改但未构建的关键点
+----------------
+1. devices/xhci.c
+   - cd_device_desc[18] 末尾补 bNumConfigurations=1
+   - _Static_assert(sizeof cd_device_desc == 18)
+   - 含 xhci_trace 插桩
+
+2. devices/fb_metal.m
+   - HV_FB_SIG_STEP 512 -> 16
+   - uploadRect 的 blit 参数修正：
+     bytes block 改为 id<MTLCommandBuffer>
+     copyFromBuffer 增加 sourceBytesPerImage / sourceSize
+
+3. ios/Henge/Windows/WinKeyboard.swift + WinDisplay.swift
+   - UTM 风格功能键排
+   - WinStickyKeys
+   - ASCII -> USB HID usage
+   - 隐藏 UITextField 承接 iOS 键盘
+
+4. devices/xhci_trace.c
+   - 默认静音 bar_read / poll # / run_tray
+   - HV_XHCI_TRACE_FULL 恢复全量
+
+5. Makefile
+   - WINDEV 增加 $(B)/xhci_trace.o（否则 host target 链接会缺符号）
+
+本机能力
+----------------
+- gcc 可用：C 语法检查可做
+- clang 不在 PATH
+- 没有 swiftc / Xcode：不能构建 iOS
+- git push / SSH 被环境限制；可用 GitHub connector 整文件推送
+
+本地 C 语法检查结果（交接时）
+----------------
+gcc -std=gnu11 -I devices -I core -I host -I compat -fsyntax-only devices/xhci.c  -> OK
+gcc -std=gnu11 -I devices -fsyntax-only devices/xhci_trace.c                     -> OK
+
+真机当前状态
+----------------
+- 已安装 Build #16（commit b553d6a）
+- 21:08 映射表：FS0=CDROM，FS1/FS2=USB VenMedia，BLK1/4/6 三托盘可见
+- 21:12：FS0:\EFI\BOOT> BOOTAA64.EFI 后只显示 "-"
+- FS0 根目录只有 EFI；FS1 有 sources / boot / EFI
+- 用户准备从 FS1:\EFI\BOOT\BOOTAA64.EFI 再试，尚未确认
+
+下一步
+----------------
+P0: 从 FS1 启动 PE；只抓关键日志，不要整份上传
+P1: 看 henge-native.log 是否有 "virtio-gpu: scanout 0 <- resource"
+P2: 推送并构建本地改动，验证 HV_FB_SIG_STEP=16 和虚拟键盘
+P3: 若 PE 无 viogpudo，先让 PE 用 ramfb 跑起来，进系统后再装 drivers.iso 里的驱动
+
+不要重复
+----------------
+- 不要 reset 工作区
+- 不要只推 .h 不推 .c
+- 不要用占位符推大文件
+- 不要走 xhci-trace.yml 自动 patch
+- 不要要求用户发 >500 MB 日志
+- 不要为了 GPU 没切去改 presenter，先看 SET_SCANOUT
