@@ -82,8 +82,8 @@ $(B):
 # ---- iOS static library target: build/ios/libwinvm.a ----
 IOS_SDK = $(shell xcrun --sdk iphoneos --show-sdk-path)
 IOS_CC = xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=17.0 -isysroot $(IOS_SDK)
-IOS_SLIRP_INC ?= ios/deps/include/slirp
-IOS_CFLAGS = -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -I$(IOS_SLIRP_INC)
+IOS_DEPS ?= $(if $(wildcard ios/deps/include/slirp/libslirp.h),$(CURDIR)/ios/deps,$(HOME)/Documents/Coding/Husk/build/ios-arm64/sysroot)
+IOS_CFLAGS = -std=c11 -Wall -Wextra -O2 -g -Icore -Ihost -Idevices -Idevices/halo3d -I$(IOS_DEPS)/include/slirp -I$(IOS_DEPS)/include
 IOS_OBJCFLAGS = -fobjc-arc -Wall -Wextra -O2 -g -Icore -Ihost -Idevices
 IB = build/ios
 

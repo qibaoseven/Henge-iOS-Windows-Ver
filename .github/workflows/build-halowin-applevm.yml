@@ -1,0 +1,307 @@
+# .github/workflows/build-halowin-applevm.yml
+# Builds HaloWin (AppleVM edition) from the halowin-applevm branch.
+#
+# Builds a Henge.ipa from your fork's main branch on a GitHub-hosted macOS
+# runner, no Mac needed. Free on a PUBLIC repo: public repos get unlimited
+# minutes on hosted runners, including macOS. On a private repo, macOS minutes
+# bill at 10x, so the free tier's ~2000 min/month is only ~200 macOS minutes.
+#
+# The IPA comes out unsigned with ad-hoc signing (package_ipa.sh's normal
+# output). SideStore/AltStore re-signs it with your certificate on install
+# and keeps the entitlements it can; increased-memory-limit only survives if
+# your certificate carries it, and Henge falls back to file-backed guest RAM
+# without it.
+
+name: Build HaloWin IPA (AppleVM)
+
+# Pushes to main build an IPA; the same build can still be started by hand from
+# the Actions tab (Build Henge IPA > Run workflow), e.g. to force a firmware refresh.
+on:
+  push:
+    branches: [halowin-applevm]
+    # Failure logs are committed by the build itself; don't rebuild for them.
+    paths-ignore:
+      - "ci-logs/**"
+  workflow_dispatch:
+    inputs:
+      refresh_firmware:
+        description: "重新从 firmware-latest 拉取并内嵌 code.fd / vars.fd（默认只在缺失时拉一次）"
+        type: boolean
+        default: false
+
+# contents: write is for the one-off firmware embed below (commit the two banks
+# into ios/Henge/Resources); everything else in this job only reads.
+permissions:
+  contents: write
+
+env:
+  HUSK: ${{ github.workspace }}/Husk
+  # The Makefile takes its slirp headers from IOS_DEPS, not HUSK:
+  #   IOS_DEPS ?= $(HOME)/Documents/Coding/Husk/build/ios-arm64/sysroot
+  # (HUSK is only read by ios/scripts/fetch_deps.sh.)
+  IOS_DEPS: ${{ github.workspace }}/Husk/build/ios-arm64/sysroot
+
+jobs:
+  build:
+    # GitHub-hosted macOS 26 runner (macOS 26.7.3). It only ships Xcode 26.x,
+    # but Xcode 27 itself only needs macOS 26.6+, so the first step installs
+    # Xcode 27 on top when Apple ID secrets (APPLE_ID / APPLE_ID_PASSWORD) are
+    # configured; without them the build falls back to the image's Xcode 26.6
+    # (the iOS 27-only code is guarded by `#if compiler(>=6.4)`).
+    # Table: https://github.com/actions/runner-images#available-images
+    runs-on: macos-26
+    timeout-minutes: 120
+
+    steps:
+      # Needs the repo secrets APPLE_ID and APPLE_ID_PASSWORD (an app-specific
+      # password is fine). Best effort: any failure leaves the default Xcode in
+      # place and the build continues.
+      - name: Install Xcode 27 on macOS 26
+        id: xcode27
+        continue-on-error: true
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+          XCODES_USERNAME: ${{ secrets.APPLE_ID }}
+          XCODES_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+        run: |
+          set -x
+          sw_vers || true
+          echo "--- Xcode bundles before:"; ls -d /Applications/Xcode* 2>/dev/null || true
+          echo "--- Apple ID secrets present: username=$([ -n "${APPLE_ID:-}" ] && echo yes || echo no) password=$([ -n "${APPLE_ID_PASSWORD:-}" ] && echo yes || echo no)"
+          if [ -z "${APPLE_ID:-}" ] || [ -z "${APPLE_ID_PASSWORD:-}" ]; then
+            echo "APPLE_ID / APPLE_ID_PASSWORD secrets are not set; staying on the image's default Xcode."
+            echo "XCODE27_STATE=skipped-no-secrets" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          X27=$(ls -d /Applications/Xcode*27*.app 2>/dev/null | head -1 || true)
+          if [ -z "$X27" ]; then
+            df -h / || true
+            # The image carries several Xcode 26 bundles; drop the non-default ones
+            # to make room for the ~12 GB Xcode 27.
+            sudo rm -rf /Applications/Xcode_26.5.app /Applications/Xcode_26.4.1.app \
+              /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app \
+              /Applications/Xcode_26.1.1.app /Applications/Xcode_26.0.1.app || true
+            brew install xcodesorg/made/xcodes || true
+            xcodes install 27.3 --experimental-unxip --directory /Applications --no-color || true
+            X27=$(ls -d /Applications/Xcode*27*.app 2>/dev/null | head -1 || true)
+          fi
+          if [ -z "$X27" ]; then
+            echo "no Xcode 27 bundle after install; keeping the image default"
+            echo "XCODE27_STATE=install-failed" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "--- Xcode 27 bundle: $X27"
+          if [ -x "$X27/Contents/Developer/usr/bin/xcodebuild" ]; then
+            sudo xcode-select -s "$X27/Contents/Developer" || true
+            echo "XCODE27_STATE=selected" >> "$GITHUB_ENV"
+            sudo xcodebuild -license accept || true
+            sudo xcodebuild -runFirstLaunch || true
+            xcodebuild -version || echo "xcodebuild -version rc=$?"
+          else
+            echo "$X27 is not a complete Xcode bundle"
+          fi
+
+      # Never fatal: if the chosen Xcode cannot run (not licensed, broken),
+      # fall back to the image's Xcode 26.6 so the rest of the job still runs.
+      - name: Record the toolchain
+        run: |
+          set +e
+          OUT=$(xcodebuild -version 2>&1); RC=$?
+          echo "xcodebuild rc=$RC"
+          echo "$OUT" | head -4
+          if [ $RC -ne 0 ]; then
+            echo "falling back to the image's Xcode 26.6"
+            echo "XCODE27_STATE=fallback-to-26.6" >> "$GITHUB_ENV"
+            sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
+            OUT=$(xcodebuild -version 2>&1); RC=$?
+            echo "xcodebuild rc=$RC"
+            echo "$OUT" | head -4
+          fi
+          V=$(echo "$OUT" | head -1 | tr -d '\r')
+          echo "XCODE_VERSION=${V:-unknown}" >> "$GITHUB_ENV"
+          swift --version 2>&1 | head -2
+
+      - name: Check out Henge (this fork)
+        uses: actions/checkout@v4
+        with:
+          path: Henge
+
+      # Fail here, before Husk's ~30 minute dependency build, if the bundle does
+      # not actually carry the banks: WinStore.prepare() looks them up as
+      # Bundle.main code.fd / vars.fd and refuses to boot without them.
+      - name: Verify the bundled firmware
+        working-directory: Henge
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          for name in ('code.fd', 'vars.fd'):
+              p = os.path.join('ios/Henge/Resources', name)
+              if not os.path.exists(p):
+                  sys.exit(f'{p} is missing; run this workflow once to embed firmware-latest')
+              if os.path.getsize(p) != 64 << 20:
+                  sys.exit(f'{p}: {os.path.getsize(p)} bytes, expected one 64 MB bank')
+              if b'_FVH' not in open(p, 'rb').read(0x2000):
+                  sys.exit(f'{p}: no FV header in the first 8 KB')
+          print('firmware: code.fd / vars.fd, 64 MB each, FV header present')
+          PY
+
+      # fetch_deps.sh copies prebuilt static libs out of a BUILT Husk checkout:
+      # libslirp/glib/intl/pcre2 (scripts/build_ios.sh). Nothing else is needed:
+      # the on-device pairing library and StikJIT's framework went with the
+      # built-in JIT helper (StikDebug covers that job now).
+      - name: Check out Husk
+        uses: actions/checkout@v4
+        with:
+          repository: Leviidev/Husk
+          path: Husk
+
+      - name: Cache Husk's sources and prebuilt iOS pieces
+        uses: actions/cache@v4
+        with:
+          path: |
+            Husk/third_party/build
+            Husk/build
+          key: husk-ios-arm64-${{ hashFiles('Husk/scripts/build_ios.sh', 'Husk/scripts/fetch_sources.sh') }}
+
+      - name: Install build tools
+        run: |
+          set -euxo pipefail
+          brew install xcodegen meson ninja pkg-config
+          # Runner images ship rustup; add the iOS target if it's missing.
+          rustup target add aarch64-apple-ios || {
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+            rustup target add aarch64-apple-ios
+          }
+
+      # build_ios.sh builds from third_party/build/<name>; the sources are
+      # fetched by fetch_sources.sh, which Husk's own ci_build.sh runs first.
+      - name: Fetch Husk's third-party sources
+        working-directory: Husk
+        run: bash scripts/fetch_sources.sh
+
+      # Henge only needs these three sysroot pieces: libffi (a glib dep),
+      # glib (whose meson subprojects also produce libpcre2-8 and libintl),
+      # and libslirp (the guest network). Skip Husk's pixman/libucontext/qemu
+      # stages entirely: that's the Android emulator, minutes instead of an
+      # hour-plus.
+      - name: Build the iOS libraries Henge needs
+        working-directory: Husk
+        run: bash scripts/build_ios.sh libffi glib libslirp
+
+      - name: Copy prebuilt deps into HaloWin
+        working-directory: Henge
+        run: zsh ios/scripts/fetch_deps.sh
+
+      - name: Build the engine
+        working-directory: Henge
+        run: make ios-lib
+
+      - name: Package HaloWin.ipa
+        working-directory: Henge
+        run: zsh ios/scripts/package_ipa.sh
+
+      - name: Package HaloWin.tipa
+        working-directory: Henge
+        run: zsh ios/scripts/package_ipa.sh --trollstore
+
+      # Upload-artifact always hands the downloader a .zip, whatever the file
+      # inside is. Release assets are served as the file itself, so the IPA is
+      # published there and nothing else: one rolling release named "latest",
+      # recreated every build so the asset names stay Henge.ipa / Henge.tipa.
+      - name: Publish HaloWin.ipa and HaloWin.tipa (AppleVM, direct download, no zip)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ls -l /Users/runner/Desktop/HaloWin.ipa /Users/runner/Desktop/HaloWin.tipa
+          cd Henge
+          gh release delete latest-applevm --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest-applevm \
+            --target "${{ github.sha }}" \
+            --title "HaloWin (AppleVM) build ${GITHUB_SHA:0:8}" \
+            --notes "Built from \`${GITHUB_SHA}\` (run ${GITHUB_RUN_ID}). HaloWin.ipa is unsigned/ad-hoc; HaloWin.tipa is the TrollStore build." \
+            --prerelease \
+            /Users/runner/Desktop/HaloWin.ipa \
+            /Users/runner/Desktop/HaloWin.tipa
+
+      # Symbols for lldb: package_ipa.sh only makes the .ipa, so this is where
+      # the Release build's .dSYM comes from.
+      - name: Upload dSYMs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HaloWin-applevm-dSYM-${{ github.sha }}
+          path: Henge/ios/build/DerivedData/Build/Products/Release-iphoneos/*.dSYM
+          if-no-files-found: warn
+
+      # Job logs live in blob storage, which is painful to read from a phone
+      # (and invisible without signing in). Every run therefore publishes its
+      # result to one rolling branch, `ci-output`, whose tip always describes
+      # the most recent run:
+      #   STATUS      result=success|failure, commit, run id, UTC time
+      #   HaloWin.ipa / HaloWin.tipa   (success only)
+      #   build.log   xcodebuild's full output (failure only)
+      # Nothing on main references this branch; the files are replaced wholesale
+      # each time, so a shallow `git clone -b ci-output` is enough to fetch them.
+      - name: Publish result to ci-output-applevm branch
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          set -euxo pipefail
+          cd "$GITHUB_WORKSPACE"
+          OUT="$RUNNER_TEMP/ci-output"
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf "$OUT"
+          if ! git clone -q --depth 1 --branch ci-output-applevm "$REMOTE" "$OUT" 2>/dev/null; then
+            mkdir -p "$OUT"
+            git -C "$OUT" init -q
+            git -C "$OUT" remote add origin "$REMOTE"
+            git -C "$OUT" checkout -q --orphan ci-output
+          fi
+          cd "$OUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+
+          {
+            echo "commit=${GITHUB_SHA}"
+            echo "ref=${GITHUB_REF_NAME}"
+            echo "run_id=${GITHUB_RUN_ID}"
+            echo "run_number=${GITHUB_RUN_NUMBER}"
+            echo "time_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "xcode=${XCODE_VERSION:-unknown}"
+            echo "xcode27=${XCODE27_STATE:-unknown}"
+          } > STATUS
+
+          if [ "$JOB_STATUS" = "success" ] && [ -f "$HOME/Desktop/HaloWin.ipa" ] && [ -f "$HOME/Desktop/HaloWin.tipa" ]; then
+            echo "result=success" >> STATUS
+            cp "$HOME/Desktop/HaloWin.ipa" "$HOME/Desktop/HaloWin.tipa" .
+            ls -l HaloWin.ipa HaloWin.tipa
+          else
+            echo "result=failure" >> STATUS
+            LOG="$GITHUB_WORKSPACE/Henge/ios/build/DerivedData.buildlog"
+            if [ -f "$LOG" ]; then
+              cp "$LOG" build.log
+              echo "log=build.log" >> STATUS
+            else
+              echo "log=none (xcodebuild never ran)" >> STATUS
+            fi
+          fi
+          cat STATUS
+
+          git add -A
+          git commit -q -m "ci: run ${GITHUB_RUN_NUMBER} $(grep '^result=' STATUS | cut -d= -f2) for ${GITHUB_SHA:0:8} [skip ci]" || true
+          for attempt in 1 2 3; do
+            if git push -q origin HEAD:ci-output-applevm; then exit 0; fi
+            echo "push to ci-output failed (attempt $attempt); rebasing on the remote tip"
+            git pull -q --rebase --depth 1 origin ci-output-applevm || git rebase --abort || true
+          done
+          exit 1
+
+# Rebuild trigger: devices/xhci.c commit 6d919c4 was pushed by GITHUB_TOKEN and
+# therefore did not start a workflow; this comment makes the next build run on
+# the fixed source.
