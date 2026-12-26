@@ -1,3 +1,4 @@
+import Metal
 import SwiftUI
 import UIKit
 
@@ -19,6 +20,20 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
     private lazy var accessory = WinKeyboardAccessoryView(display: self)
 
     override var canBecomeFirstResponder: Bool { true }
+
+    /// AppleVM's presenter reads `metalLayer.drawableSize` and skips every frame while it is
+    /// smaller than 4x4 (main's presenter used to assign drawableSize itself). A plain
+    /// UIView's CAMetalLayer keeps drawableSize at zero until someone sets it, so track the
+    /// bounds here -- AppleVM's own MetalCanvasUIView did the same. Without this the panel
+    /// stays black even though the guest is painting (frames stayed 0 in the log).
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let scale = window?.screen.scale ?? UIScreen.main.scale
+        contentScaleFactor = scale
+        metalLayer.contentsScale = scale
+        let size = CGSize(width: max(1, bounds.width * scale), height: max(1, bounds.height * scale))
+        if metalLayer.drawableSize != size { metalLayer.drawableSize = size }
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)

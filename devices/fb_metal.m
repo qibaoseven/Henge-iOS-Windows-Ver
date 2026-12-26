@@ -86,6 +86,23 @@ static NSString *const kFbShaderSource =
 #endif
 @end
 
+/* A CAMetalLayer does not follow its view's bounds on its own: AppleVM's app set
+   drawableSize in layoutSubviews, and our WinDisplayUIView did not (main's presenter
+   assigned drawableSize per frame). While it is 0 the presenter skips every frame
+   ("dsize < 4") and the panel stays black, so derive it from bounds when unset. */
+static CGSize present_size(CAMetalLayer *l) {
+    CGSize d = l.drawableSize;
+    if (d.width < 4 || d.height < 4) {
+        CGSize b = l.bounds.size;
+        CGFloat s = l.contentsScale > 0 ? l.contentsScale : 1.0;
+        if (b.width > 0 && b.height > 0) {
+            d = CGSizeMake(b.width * s, b.height * s);
+            l.drawableSize = d;
+        }
+    }
+    return d;
+}
+
 @implementation HvFbMetalPresenter
 
 - (instancetype)initWithDisplay:(HvFbDisplay *)display {
@@ -263,7 +280,7 @@ static uint64_t quick_frame_hash(const uint8_t *px, uint32_t w, uint32_t h, uint
         os_unfair_lock_unlock(&lock);
         return YES;
     }
-    CGSize dsize = curLayer.drawableSize;
+    CGSize dsize = present_size(curLayer);
     uint64_t serial = __atomic_load_n(&fb->ovr_serial, __ATOMIC_RELAXED);
     uint64_t hval = (serial * 0xff51afd7ed558ccdull) ^ (uint64_t)(uintptr_t)tref ^ 0x5bd1e995 ^ cursor_hash(fb);
     if (dsize.width < 4 || dsize.height < 4 ||
@@ -319,7 +336,7 @@ static uint64_t quick_frame_hash(const uint8_t *px, uint32_t w, uint32_t h, uint
             return;
         }
 
-        CGSize dsize = curLayer.drawableSize;
+        CGSize dsize = present_size(curLayer);
         if (dsize.width < 4 || dsize.height < 4) {
             os_unfair_lock_unlock(&lock);
             return;
