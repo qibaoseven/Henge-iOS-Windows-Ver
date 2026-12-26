@@ -310,6 +310,7 @@ static void set_ep_state(HvXhci *x, int slot, int dci, uint32_t state) {
 /* ---- control requests for Port 1 (Keyboard) and Port 2 (Tablet) ---- */
 
 static int cd_control(HvXhci *x, HvXhciSlot *sl, const uint8_t setup[8], uint8_t *out, int max);
+static void run_tray(HvXhci *x, int tray);
 
 static int control(HvXhci *x, HvXhciSlot *sl, const uint8_t setup[8], uint8_t *out, int max) {
     hv_xhci_trace("control port=%d slot? type=%02x req=%02x value=%04x index=%04x len=%u",
@@ -1061,6 +1062,13 @@ static void bar_write(HvPciDev *d, int bar, uint64_t off, uint64_t v, unsigned s
             x->slots[slot].ep_running[dci] = 1;
             if (dci == 1) run_ep0(x, slot);
             else if (dci == HID_DCI_IN) run_ep_in(x);
+            /* USB mass storage (the CD trays) is driven by the doorbell too.
+               Waiting for the 1 ms / 2.5 ms ticker instead made every BOT
+               round trip (CBW, data, CSW) cost a separate tick: ~3 ticks per
+               64 KiB READ(10), i.e. the 8.75 MiB/s ceiling. Run the tray right
+               here, under the device lock hv_phys_write already holds. */
+            for (int t = 0; dci != 1 && t < HV_CD_TRAYS; t++)
+                if (x->cd_slot[t] == slot) run_tray(x, t);
         }
     }
 }
@@ -1261,7 +1269,9 @@ static void run_tray(HvXhci *x, int tray) {
                           tray + 1, (unsigned long long)at, want, done, want - done, short_pkt, is_csw);
             if (ioc || short_pkt)
                 transfer_event(x, at, short_pkt ? CC_SHORT_PACKET : CC_SUCCESS, want - done, slot, HV_CD_DCI_IN);
-            if (!ch) return;
+            /* A non-chained TRB ends one transfer, not the poll: keep draining
+               the ring so a queued data TRB + CSW TRB both complete in one go. */
+            (void)ch;
         }
     }
 }
