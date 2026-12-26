@@ -1,8 +1,8 @@
-commit=e04ffd550a6660fc804e55a606efab8476e9ae86
+commit=96719fbbf609ab2a83cae3db0da6b6247e4ae7b6
 ref=halowin-applevm
-run_id=51923771788
-run_number=9
-time_utc=2026-12-26T08:49:47Z
+run_id=51924447624
+run_number=11
+time_utc=2026-12-26T09:07:03Z
 xcode=Xcode 26.6
 xcode27=skipped-no-secrets
 result=success
