@@ -302,6 +302,32 @@ static void *diag_thread(void *unused) {
             fprintf(stderr, "winvm-diag[%3ds]: wall=%.0fs frames=%llu fb=none\n", sec, vm_now() - vm_t0,
                     (unsigned long long)frames);
         fflush(stderr);
+        /* One line a second of what the block devices are being asked for, so a
+           long boot screen can be told apart: "slow disk" vs "just waiting". */
+        {
+            static uint64_t p_cd_cmd[HV_CD_TRAYS], p_cd_b[HV_CD_TRAYS], p_nv_r[2], p_nv_w[2];
+            for (int t = 0; t < HV_CD_TRAYS; t++) {
+                HvUsbCd *cd = board.usb ? &board.usb->cd[t] : NULL;
+                if (!cd || !cd->present) continue;
+                uint64_t c = cd->st_read_cmds, bsum = cd->st_read_bytes;
+                fprintf(stderr, "winvm-io[%3ds]: cd%d READ cmds=%llu (+%llu) bytes=%llu (+%llu) last_lba=%u nblk=%u\n",
+                        sec, t + 1, (unsigned long long)c, (unsigned long long)(c - p_cd_cmd[t]),
+                        (unsigned long long)bsum, (unsigned long long)(bsum - p_cd_b[t]), cd->st_last_lba,
+                        cd->st_last_nblk);
+                p_cd_cmd[t] = c;
+                p_cd_b[t] = bsum;
+            }
+            HvNvme *nv[2] = {board.nvme0, board.nvme1};
+            for (int k = 0; k < 2; k++) {
+                if (!nv[k]) continue;
+                uint64_t r = nv[k]->rd_bytes, w = nv[k]->wr_bytes;
+                if (r != p_nv_r[k] || w != p_nv_w[k] || sec == 2)
+                    fprintf(stderr, "winvm-io[%3ds]: nvme%d rd=%llu (+%llu) wr=%llu (+%llu)\n", sec, k, (unsigned long long)r,
+                            (unsigned long long)(r - p_nv_r[k]), (unsigned long long)w, (unsigned long long)(w - p_nv_w[k]));
+                p_nv_r[k] = r;
+                p_nv_w[k] = w;
+            }
+        }
         /* Same picture for half a minute: say so loudly, with where CPU 0 is. */
         if (ok == 0 && hash == last_hash) same++;
         else same = 0;

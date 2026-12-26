@@ -42,6 +42,13 @@ typedef struct HvUsbCd {
     /* Sense, so REQUEST SENSE can report what went wrong */
     uint8_t sense_key, asc, ascq;
 
+    /* Bring-up counters for the diag thread (never reset): READ commands seen and
+       the bytes actually copied out of the image. */
+    uint64_t st_read_cmds;
+    uint64_t st_read_nblk;
+    uint64_t st_read_bytes;
+    uint32_t st_last_lba, st_last_nblk;
+
     pthread_mutex_t mu;
 } HvUsbCd;
 

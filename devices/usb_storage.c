@@ -259,6 +259,10 @@ static void scsi_read(HvUsbCd *cd, const uint8_t *cdb, int cdb12) {
     cd->data_off = 0;
     cd->from_buf = 0;
     cd->dir_in = 1;
+    cd->st_read_cmds++;
+    cd->st_read_nblk += nblocks;
+    cd->st_last_lba = lba;
+    cd->st_last_nblk = nblocks;
 }
 
 void hv_usb_cd_cbw(HvUsbCd *cd, const uint8_t *cbw) {
@@ -395,6 +399,7 @@ uint32_t hv_usb_cd_read_in(HvUsbCd *cd, uint8_t *out, uint32_t want, int *is_csw
                 return emit_csw(cd, out, want, is_csw);
             }
             n = (uint32_t)got;
+            cd->st_read_bytes += n;
         }
         cd->data_off += n;
         pthread_mutex_unlock(&cd->mu);
