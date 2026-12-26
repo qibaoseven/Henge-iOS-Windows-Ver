@@ -162,7 +162,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Keep the last few runs for comparison.
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name 'run-*' -exec rm -rf {} +
-          ls -d run-* 2>/dev/null | sort -r | tail -n +3 | xargs -r rm -rf
+          OLD=$(ls -d run-* 2>/dev/null | sort -r | tail -n +3 || true)
+          if [ -n "$OLD" ]; then rm -rf $OLD; fi
 
           D="run-${GITHUB_RUN_NUMBER}"
           mkdir -p "$D"
