@@ -550,8 +550,8 @@ static int deliver_hid_in(HvXhci *x, int slot, const uint8_t *report, uint32_t r
         int k = (slot >= 0 && slot <= HV_XHCI_SLOTS) ? dbg_done[slot]++ : 99;
         if (k < 2)
             fprintf(stderr, "xhci: delivered report to slot=%d port=%d len=%u: %02x %02x %02x %02x %02x %02x\n",
-                    slot, x->slots[slot].port, rep_len, rep[0], rep_len > 1 ? rep[1] : 0, rep_len > 2 ? rep[2] : 0,
-                    rep_len > 3 ? rep[3] : 0, rep_len > 4 ? rep[4] : 0, rep_len > 5 ? rep[5] : 0);
+                    slot, x->slots[slot].port, rep_len, report[0], rep_len > 1 ? report[1] : 0, rep_len > 2 ? report[2] : 0,
+                    rep_len > 3 ? report[3] : 0, rep_len > 4 ? report[4] : 0, rep_len > 5 ? report[5] : 0);
     }
     hv_xhci_trace("deliver_hid_in slot=%d len=%u report=%02x %02x %02x %02x %02x %02x %02x %02x",
                   slot, rep_len,
