@@ -1067,8 +1067,13 @@ static void bar_write(HvPciDev *d, int bar, uint64_t off, uint64_t v, unsigned s
                round trip (CBW, data, CSW) cost a separate tick: ~3 ticks per
                64 KiB READ(10), i.e. the 8.75 MiB/s ceiling. Run the tray right
                here, under the device lock hv_phys_write already holds. */
-            for (int t = 0; dci != 1 && t < HV_CD_TRAYS; t++)
-                if (x->cd_slot[t] == slot) run_tray(x, t);
+            {
+                static int nodb = -1;
+                if (nodb < 0) nodb = getenv("HV_XHCI_DB_POLL") != NULL; /* experiment: old tick-only drain */
+                if (!nodb)
+                    for (int t = 0; dci != 1 && t < HV_CD_TRAYS; t++)
+                        if (x->cd_slot[t] == slot) run_tray(x, t);
+            }
         }
     }
 }

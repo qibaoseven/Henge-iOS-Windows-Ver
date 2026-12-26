@@ -143,6 +143,7 @@ jobs:
           export HV_WFI_SPIN=0
           export HV_DISPLAY_HZ=60
           # debug run: USB/xHCI trace (quiet: CBW/CSW/IN lines kept, per-tick noise dropped)
+          export HV_XHCI_DB_POLL=1
           export HV_XHCI_TRACE=1
           export HV_XHCI_TRACE_QUIET=1
           export HV_XHCI_TRACE_FILE="$T/xhci-trace.log"
