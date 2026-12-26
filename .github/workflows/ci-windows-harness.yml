@@ -132,9 +132,9 @@ jobs:
           cp Henge/ios/Henge/Resources/drivers.iso "$VM/drivers.iso"
           # 24 GB blank scratch disk, same as the macOS harness / the iPad's disk.img:
           # without an NVMe disk the firmware drops to the UEFI shell instead of booting the CD.
-          truncate -s 24G "$VM/disk.img" 2>/dev/null || dd if=/dev/zero of="$VM/disk.img" bs=1 count=1 seek=$((24*1024*1024*1024-1)) 2>/dev/null || true
-          fsutil sparse setflag "$(cygpath -w "$VM/disk.img")" >/dev/null 2>&1 || true
-          ls -la "$VM/disk.img" || true
+          WINIMG="$(cygpath -w "$VM/disk.img")"
+          powershell -NoProfile -ExecutionPolicy Bypass -Command "\$f=[System.IO.File]::Open('$WINIMG','OpenOrCreate','ReadWrite'); \$f.SetLength(25769803776); \$f.Close(); fsutil sparse setflag '$WINIMG' | Out-Null" || true
+          stat -c '%n %s bytes' "$VM/disk.img" || { echo "::error::disk.img was not created"; exit 1; }
 
           export HV_DIAG_DIR="$DIAG"
           export HV_STATS=10
