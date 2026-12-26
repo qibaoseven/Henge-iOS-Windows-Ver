@@ -26,7 +26,7 @@ on:
 
 concurrency:
   group: ci-windows-harness
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -52,13 +52,14 @@ jobs:
 
       - name: Runner facts
         run: |
-          mkdir -p "$RUNNER_TEMP/ci"
+          RT="$(cygpath -u "$RUNNER_TEMP")"
+          mkdir -p "$RT/ci"
           {
             uname -a || true
             echo "ARCH=${PROCESSOR_ARCHITECTURE:-?}"
             systeminfo 2>/dev/null | grep -iE "Total Physical Memory|OS Name|System Type" || true
-            df -h "$RUNNER_TEMP" "$GITHUB_WORKSPACE" || true
-          } | tee "$RUNNER_TEMP/ci/facts.txt"
+            df -h "$RT" "$GITHUB_WORKSPACE" || true
+          } | tee "$RT/ci/facts.txt"
 
       - name: Cache llvm-mingw
         id: tc-cache
@@ -86,9 +87,11 @@ jobs:
         working-directory: Henge
         run: |
           set -o pipefail
-          export PATH="$(cygpath -u "$RUNNER_TEMP")/llvm-mingw/bin:$PATH"
+          RT="$(cygpath -u "$RUNNER_TEMP")"
+          mkdir -p "$RT/ci"
+          export PATH="$RT/llvm-mingw/bin:$PATH"
           aarch64-w64-mingw32-clang --version | head -2
-          sh scripts/build_win.sh 2>&1 | tee "$RUNNER_TEMP/ci/build.log"
+          sh scripts/build_win.sh 2>&1 | tee "$RT/ci/build.log"
 
       - name: Cache the WinPE ISO
         id: iso-cache
@@ -118,6 +121,8 @@ jobs:
           TIMEOUT_SEC: ${{ inputs.timeout_sec || '660' }}
         run: |
           set -u
+          RT="$(cygpath -u "$RUNNER_TEMP")"
+          mkdir -p "$RT/ci"
           T=$(cygpath -m "$RUNNER_TEMP")
           VM="$T/vm"
           DIAG="$T/diag"
@@ -138,13 +143,13 @@ jobs:
             --cd0 "$(cygpath -m "$GITHUB_WORKSPACE/assets/pe.iso")" --cd2 "$VM/drivers.iso" \
             --cpus 4 --ram "$RAM_MB" --no-net --stats 10 --log 1 \
             --timeout "$TIMEOUT_SEC" \
-            > "$RUNNER_TEMP/ci/run.log" 2>&1
+            > "$RT/ci/run.log" 2>&1
           RC=$?
           set -e
-          echo "winvm exit=$RC" | tee -a "$RUNNER_TEMP/ci/run.log"
+          echo "winvm exit=$RC" | tee -a "$RT/ci/run.log"
           echo "winvm_rc=$RC" >> "$GITHUB_ENV"
           ls -la "$DIAG" | head -20 || true
-          tail -30 "$RUNNER_TEMP/ci/run.log" || true
+          tail -30 "$RT/ci/run.log" || true
 
       - name: Publish logs to ci-windows-logs branch
         if: always()
@@ -153,7 +158,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euxo pipefail
-          OUT="$RUNNER_TEMP/ci-logs"
+          trap 'echo "::error::publish failed at line $LINENO: $BASH_COMMAND"' ERR
+          RT="$(cygpath -u "$RUNNER_TEMP")"
+          ls -la "$RT" "$RT/ci" || true
+          OUT="$RT/ci-logs"
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           rm -rf "$OUT"
           if ! git clone -q --depth 1 --branch ci-windows-logs "$REMOTE" "$OUT" 2>/dev/null; then
@@ -167,7 +175,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name 'run-*' -exec rm -rf {} +
-          ls -d run-* 2>/dev/null | sort -r | tail -n +3 | xargs -r rm -rf
+          OLD=$(ls -d run-* 2>/dev/null | sort -r | tail -n +3 || true)
+          if [ -n "$OLD" ]; then rm -rf $OLD; fi
 
           D="run-${GITHUB_RUN_NUMBER}"
           mkdir -p "$D"
@@ -181,12 +190,12 @@ jobs:
             echo "winvm_rc=${winvm_rc:-none}"
           } > "$D/STATUS"
           for f in facts.txt build.log run.log; do
-            [ -f "$RUNNER_TEMP/ci/$f" ] && cp "$RUNNER_TEMP/ci/$f" "$D/$f" || true
+            [ -f "$RT/ci/$f" ] && cp "$RT/ci/$f" "$D/$f" || true
           done
-          if [ -d "$RUNNER_TEMP/diag" ]; then
-            cp "$RUNNER_TEMP/diag/final.png" "$D/final.bmp" 2>/dev/null || true
-            cp "$RUNNER_TEMP/diag/diag-stall.png" "$D/diag-stall.bmp" 2>/dev/null || true
-            NEW=$(ls -t "$RUNNER_TEMP"/diag/diag-[0-9]*.png 2>/dev/null | head -1 || true)
+          if [ -d "$RT/diag" ]; then
+            cp "$RT/diag/final.png" "$D/final.bmp" 2>/dev/null || true
+            cp "$RT/diag/diag-stall.png" "$D/diag-stall.bmp" 2>/dev/null || true
+            NEW=$(ls -t "$RT"/diag/diag-[0-9]*.png 2>/dev/null | head -1 || true)
             [ -n "$NEW" ] && cp "$NEW" "$D/latest-shot.bmp" || true
           fi
           du -sh "$D" || true

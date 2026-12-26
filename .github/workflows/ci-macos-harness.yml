@@ -30,7 +30,7 @@ on:
 
 concurrency:
   group: ci-macos-harness
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -147,6 +147,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euxo pipefail
+          trap 'echo "::error::publish failed at line $LINENO: $BASH_COMMAND"' ERR
           OUT="$RUNNER_TEMP/ci-logs"
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           rm -rf "$OUT"
