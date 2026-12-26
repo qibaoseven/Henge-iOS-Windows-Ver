@@ -164,8 +164,17 @@ final class WinEngine: ObservableObject {
         }
     }
 
+    private var usbPollCount = 0
+
     private func poll() {
         frames = henge_winvm_display_frames()
+        usbPollCount += 1
+        if usbPollCount % 15 == 1 {
+            var kr: Int32 = 0, tr: Int32 = 0
+            var delivered: UInt64 = 0
+            henge_winvm_usb_stats(&kr, &tr, &delivered)
+            print("win: poll usb kbd_ready=\(kr) tab_ready=\(tr) delivered=\(delivered) frames=\(frames) size=\(Int(displaySize.width))x\(Int(displaySize.height))")
+        }
         var w: UInt32 = 0, h: UInt32 = 0
         if henge_winvm_display_size(&w, &h) == 0, w > 0, h > 0 {
             let next = CGSize(width: Int(w), height: Int(h))

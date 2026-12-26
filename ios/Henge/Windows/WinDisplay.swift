@@ -188,6 +188,7 @@ final class WinDisplayUIView: UIView, UITextFieldDelegate {
         cancelLongPress()
         guard let t = touches.first else { return }
         let loc = t.location(in: self)
+        print("[win] touch down at \(Int(loc.x)),\(Int(loc.y)) of \(Int(bounds.width))x\(Int(bounds.height)) mouseMode=\(WinEngine.shared.mouseMode) display=\(Int(WinEngine.shared.displaySize.width))x\(Int(WinEngine.shared.displaySize.height))")
 
         let down = activeTouches(event)
         if down.count >= 2 {

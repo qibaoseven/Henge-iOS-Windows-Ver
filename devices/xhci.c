@@ -545,6 +545,14 @@ static void run_ep0(HvXhci *x, int slot) {
 }
 
 static int deliver_hid_in(HvXhci *x, int slot, const uint8_t *report, uint32_t rep_len) {
+    {
+        static int dbg_done[HV_XHCI_SLOTS + 1];
+        int k = (slot >= 0 && slot <= HV_XHCI_SLOTS) ? dbg_done[slot]++ : 99;
+        if (k < 2)
+            fprintf(stderr, "xhci: delivered report to slot=%d port=%d len=%u: %02x %02x %02x %02x %02x %02x\n",
+                    slot, x->slots[slot].port, rep_len, rep[0], rep_len > 1 ? rep[1] : 0, rep_len > 2 ? rep[2] : 0,
+                    rep_len > 3 ? rep[3] : 0, rep_len > 4 ? rep[4] : 0, rep_len > 5 ? rep[5] : 0);
+    }
     hv_xhci_trace("deliver_hid_in slot=%d len=%u report=%02x %02x %02x %02x %02x %02x %02x %02x",
                   slot, rep_len,
                   rep_len > 0 ? report[0] : 0, rep_len > 1 ? report[1] : 0,
@@ -599,6 +607,14 @@ static int deliver_hid_in(HvXhci *x, int slot, const uint8_t *report, uint32_t r
 static void run_ep_in(HvXhci *x) {
     hv_xhci_trace("run_ep_in kbd_slot=%d tab_slot=%d reports=%u/%u tab=%u/%u",
                   x->kbd_slot, x->tab_slot, x->rhead, x->rtail, x->thead, x->ttail);
+    {
+        static unsigned dbg_ep_in;
+        if ((dbg_ep_in++ % 256) == 0 || (x->thead != x->ttail && dbg_ep_in < 64))
+            fprintf(stderr, "xhci: ep_in kbd_slot=%d kbd_run=%d tab_slot=%d tab_run=%d kbdq=%u tabq=%u\n",
+                    x->kbd_slot, x->kbd_slot ? x->slots[x->kbd_slot].ep_running[HID_DCI_IN] : -1,
+                    x->tab_slot, x->tab_slot ? x->slots[x->tab_slot].ep_running[HID_DCI_IN] : -1,
+                    x->rtail - x->rhead, x->ttail - x->thead);
+    }
     pthread_mutex_lock(&x->mu);
     /* Port 1: Keyboard */
     if (x->kbd_slot && x->slots[x->kbd_slot].ep_running[HID_DCI_IN]) {
@@ -662,6 +678,7 @@ static int address_device(HvXhci *x, int slot, uint64_t input, int bsr) {
     x->slots[slot].port = port;
     x->slots[slot].protocol = 1;
     x->slots[slot].idle = 0;
+    fprintf(stderr, "xhci: address_device slot=%d port=%d\n", slot, port);
     if (port == 1) x->kbd_slot = slot;
     else if (port == 2) x->tab_slot = slot;
     else if (port >= 3 && port < 3 + HV_CD_TRAYS && x->cd_attached[port - 3]) {
@@ -681,6 +698,7 @@ static int configure_endpoints(HvXhci *x, int slot, uint64_t input, int deconfig
         return CC_SUCCESS;
     }
     uint32_t drop = rd32(x, input), add = rd32(x, input + 4);
+    fprintf(stderr, "xhci: configure_endpoints slot=%d drop=%08x add=%08x\n", slot, drop, add);
     for (int dci = 2; dci < HV_XHCI_EPS; dci++) {
         if (drop & (1u << dci)) {
             sl->ep_running[dci] = 0;
@@ -1129,6 +1147,14 @@ void hv_xhci_tablet(HvXhci *x, int abs_x, int abs_y, uint8_t buttons, int8_t whe
     }
     if (x->ttail - x->thead < HV_XHCI_REPORTS)
         memcpy(x->tab_reports[x->ttail++ % HV_XHCI_REPORTS], rep, 6);
+    {
+        static unsigned dbg_tab;
+        if (dbg_tab++ < 3 || (dbg_tab % 200) == 0)
+            fprintf(stderr, "xhci: tablet #%u abs=(%d,%d) btn=%02x wheel=%d tab_slot=%d tab_run=%d q=%u\n",
+                    dbg_tab, abs_x, abs_y, rep[0], wheel, x->tab_slot,
+                    x->tab_slot ? x->slots[x->tab_slot].ep_running[HID_DCI_IN] : -1,
+                    x->ttail - x->thead);
+    }
     pthread_mutex_unlock(&x->mu);
     hv_machine_wake(x->m);
 }
