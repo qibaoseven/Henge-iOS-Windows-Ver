@@ -118,7 +118,7 @@ jobs:
         id: run
         env:
           RAM_MB: ${{ inputs.ram_mb || '4096' }}
-          TIMEOUT_SEC: ${{ inputs.timeout_sec || '660' }}
+          TIMEOUT_SEC: ${{ inputs.timeout_sec || '100' }}
         run: |
           set -u
           RT="$(cygpath -u "$RUNNER_TEMP")"
@@ -142,6 +142,10 @@ jobs:
           export HV_FLUSH=1
           export HV_WFI_SPIN=0
           export HV_DISPLAY_HZ=60
+          # debug run: USB/xHCI trace (quiet: CBW/CSW/IN lines kept, per-tick noise dropped)
+          export HV_XHCI_TRACE=1
+          export HV_XHCI_TRACE_QUIET=1
+          export HV_XHCI_TRACE_FILE="$T/xhci-trace.log"
 
           export PATH="$RT/llvm-mingw/bin:$PATH"
           set +e
@@ -207,6 +211,7 @@ jobs:
             [ -n "$NEW" ] && cp "$NEW" "$D/latest-shot.bmp" || true
           fi
           { echo "== vm dir"; ls -la "$RT/vm" 2>/dev/null || true; } >> "$D/run.log" 2>&1 || true
+          if [ -f "$RT/xhci-trace.log" ]; then tail -c 4000000 "$RT/xhci-trace.log" > "$D/xhci-trace-tail.log" 2>/dev/null || true; fi
           # resolve any winvm.exe+offset addresses a crash handler printed
           EXE="$(cygpath -u "$GITHUB_WORKSPACE")/Henge/build/win/winvm.exe"
           if grep -aq 'winvm.exe+' "$D/run.log" && [ -f "$EXE" ]; then
